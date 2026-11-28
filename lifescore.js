@@ -132,38 +132,62 @@ function renderDayTable(containerEl, rows, sinceDateStr, maxDays) {
    ====================================================================== */
 
 const Sound = (() => {
+  // The original Life Score sounds: square-wave ticks while spinning,
+  // a rising sine "ding" when a reel lands.
   let ctx = null;
   let muted = false;
   try { muted = localStorage.getItem('ls-muted') === '1'; } catch (e) {}
 
   function unlock() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
     } catch (e) { ctx = null; }
   }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
-    window.addEventListener(ev, unlock, { passive: true, capture: true }));
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, unlock, { passive: true, capture: true }));
 
-  function blip(freq, dur, vol, type) {
-    if (muted || !ctx || ctx.state !== 'running') return;
-    const t = ctx.currentTime;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = type || 'square';
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ctx.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
+  function ok() { return !muted && ctx && ctx.state === 'running'; }
+
+  function tick() {
+    if (!ok()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.value = 650 + Math.random() * 250;
+    g.gain.value = 0.1;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
+    o.stop(ctx.currentTime + 0.06);
   }
 
+  // rise: the result-reel version glides up a fifth; the teaser just rings.
+  function ding(freq, rise) {
+    if (!ok()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.value = rise ? 0.3 : 0.26;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    const len = rise ? 0.45 : 0.32;
+    if (rise) o.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + len);
+    o.stop(ctx.currentTime + len);
+  }
+
+  const LAND_FREQS = [440, 494, 554, 659, 740, 880];
+
   return {
-    tick(quiet) { blip(1400 + Math.random() * 300, 0.025, quiet ? 0.012 : 0.03, 'square'); },
-    land(i, quiet) { blip([392, 440, 494, 523, 587, 659][i % 6], 0.12, quiet ? 0.03 : 0.08, 'triangle'); },
-    jackpot() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => blip(f, 0.18, 0.09, 'triangle'), i * 110)); },
+    tick,
+    land(i, quiet) { ding(LAND_FREQS[i % LAND_FREQS.length], !quiet); },
+    // Habit buttons: a ding when marked, a tick when unmarked.
+    mark() { unlock(); ding(520, false); },
+    unmark() { unlock(); tick(); },
+    jackpot() { [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => ding(f, true), i * 120)); },
     get muted() { return muted; },
     setMuted(v) {
       muted = !!v;
@@ -185,72 +209,76 @@ const Sound = (() => {
 
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function tileHtml(reel, ratingIndex, text) {
-  const word = text || RATINGS[ratingIndex];
-  const dots = [0, 1, 2, 3, 4].map(i => `<i class="${i <= ratingIndex ? 'on' : ''}"></i>`).join('');
-  return `<div class="tile r${ratingIndex}"><span class="t-word">${word}</span><span class="t-dots">${dots}</span></div>`;
-}
-
 function randomIndex() { return Math.floor(Math.random() * RATINGS.length); }
 
-// Builds the 6 reels into a container. Returns an object to spin them.
+function wordHtml(idx, text) {
+  return `<div class="word r${idx}">${text || RATINGS[idx]}</div>`;
+}
+
+function setDots(el, idx) {
+  el.querySelectorAll('.reel-dots i').forEach((d, k) => d.classList.toggle('on', k <= idx));
+}
+
+// Builds the 6 reels into a container. Each reel window has three parts:
+// the freedom's name on top, the rating in the middle (this part spins),
+// and five indicator dots at the bottom.
 function createReelBank(containerEl, opts) {
   const quiet = !!(opts && opts.quiet);
   containerEl.classList.add('reel-bank');
   containerEl.innerHTML = REELS.map(r => `
     <div class="reel" data-key="${r.key}" style="--c:${r.color}">
-      <div class="reel-head"><span class="reel-emoji">${r.emoji}</span><span class="reel-name">${r.short}</span></div>
       <div class="reel-window">
-        <div class="reel-strip"></div>
+        <div class="band band-name"><span>${r.short}</span></div>
+        <div class="band band-word"><div class="reel-strip">${wordHtml(2)}</div></div>
+        <div class="band band-dots"><span class="reel-dots"><i></i><i></i><i></i><i></i><i></i></span></div>
         <div class="reel-shade"></div>
-        <div class="reel-payline"></div>
       </div>
     </div>`).join('');
 
   const reels = REELS.map(r => ({ def: r, el: containerEl.querySelector(`.reel[data-key="${r.key}"]`) }));
-  reels.forEach(({ def, el }) => setStatic(el, def, randomIndex()));
+  reels.forEach(({ el }) => {
+    const idx = randomIndex();
+    el.querySelector('.reel-strip').innerHTML = wordHtml(idx);
+    el.querySelector('.reel-strip').firstElementChild.className = `word r${idx}`;
+    el.className = `reel landed r${idx}`;
+    setDots(el, idx);
+  });
 
-  function setStatic(el, def, idx, text) {
-    const strip = el.querySelector('.reel-strip');
-    strip.style.transition = 'none';
-    strip.style.transform = 'translateY(0)';
-    strip.innerHTML = tileHtml(def, randomIndex()) + tileHtml(def, idx, text) + tileHtml(def, randomIndex());
-  }
-
-  // Spins one reel and lands on idx. Resolves when it stops.
   function spinOne(i, idx, delay, text) {
-    const { def, el } = reels[i];
+    const { el } = reels[i];
     return new Promise(resolve => {
       setTimeout(() => {
         const strip = el.querySelector('.reel-strip');
         const n = REDUCED_MOTION ? 3 : 14 + i * 2;
-        let html = '';
-        // Final three (above / result / below) go at the top; the reel scrolls down onto them.
-        html += tileHtml(def, randomIndex()) + tileHtml(def, idx, text) + tileHtml(def, randomIndex());
-        for (let k = 0; k < n; k++) html += tileHtml(def, randomIndex());
+        let html = wordHtml(idx, text);
+        for (let k = 0; k < n; k++) html += wordHtml(randomIndex());
         strip.innerHTML = html;
-        const tileH = el.querySelector('.tile').offsetHeight;
+        const h = el.querySelector('.band-word').offsetHeight;
+        strip.style.setProperty('--bh', h + 'px');
         strip.style.transition = 'none';
-        strip.style.transform = `translateY(${-n * tileH}px)`;
-        el.classList.remove('landed', 'win');
-        el.classList.add('spinning');
+        strip.style.transform = `translateY(${-n * h}px)`;
+        el.className = 'reel spinning';
         strip.offsetHeight; // reflow
         const dur = REDUCED_MOTION ? 300 : 1100 + i * 180;
         strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.18,1.06)`;
         strip.style.transform = 'translateY(0)';
 
-        let ticking = true;
-        const tickLoop = () => { if (!ticking) return; Sound.tick(quiet); setTimeout(tickLoop, 70); };
-        tickLoop();
+        // Ticks (and flickering dots) while the reel turns.
+        const ticks = 14;
+        let t = 0;
+        const iv = setInterval(() => {
+          Sound.tick();
+          setDots(el, randomIndex());
+          if (++t >= ticks) clearInterval(iv);
+        }, dur / ticks);
 
         setTimeout(() => {
-          ticking = false;
-          el.classList.remove('spinning');
-          // Keep only the three visible tiles once the reel stops.
-          while (strip.children.length > 3) strip.removeChild(strip.lastChild);
+          clearInterval(iv);
+          while (strip.children.length > 1) strip.removeChild(strip.lastChild);
           strip.style.transition = 'none';
-          el.classList.add('landed');
-          if (idx === 4) el.classList.add('win');
+          strip.style.transform = 'translateY(0)';
+          el.className = `reel landed r${idx}` + (idx === 4 ? ' win' : '');
+          setDots(el, idx);
           Sound.land(i, quiet);
           resolve();
         }, dur);
@@ -259,7 +287,6 @@ function createReelBank(containerEl, opts) {
   }
 
   return {
-    // results: array of 6 rating indexes; texts: optional override words per reel.
     spinAll(results, texts) {
       return Promise.all(reels.map((_, i) => spinOne(i, results[i], i * 140, texts && texts[i])));
     },
@@ -350,22 +377,3 @@ async function fetchReports(userId) {
   if (error) throw new Error('Could not load your days: ' + error.message);
   return data || [];
 }
-
-/* ======================================================================
-   Background depth — the wheat pattern drifts gently as you scroll.
-   ====================================================================== */
-
-(function wheatParallax() {
-  if (REDUCED_MOTION) return;
-  let queued = false;
-  window.addEventListener('scroll', () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const y = window.scrollY;
-      document.documentElement.style.setProperty('--wheat-y', (-y * 0.12).toFixed(1) + 'px');
-      document.documentElement.style.setProperty('--wheat-y2', (-y * 0.22).toFixed(1) + 'px');
-    });
-  }, { passive: true });
-})();

@@ -69,8 +69,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 </style>
 </head>
 <body>
-<div class="wheat back" aria-hidden="true"></div>
-<div class="wheat front" aria-hidden="true"></div>
+<div class="bg-texture" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="site-header-inner">
@@ -241,8 +240,8 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     const b = e.target.closest('.habit-btn');
     if (!b) return;
     const n = b.dataset.name;
-    if (marked.has(n)) { marked.delete(n); b.classList.remove('active'); }
-    else { marked.add(n); b.classList.add('active'); }
+    if (marked.has(n)) { marked.delete(n); b.classList.remove('active'); Sound.unmark(); }
+    else { marked.add(n); b.classList.add('active'); Sound.mark(); }
     document.getElementById('markCount').textContent = marked.size;
   });
 
