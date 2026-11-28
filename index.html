@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="theme-color" content="#FFFFFF">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Life Score — What we don't quit, we choose</title>
+<meta name="description" content="Mark what showed up in the last 24 hours, spin six neon reels, and see how free you were today — mind, money, body, time and social life.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=optional" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=optional"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=optional"></noscript>
+<link rel="stylesheet" href="styles.css">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -36,999 +38,6 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 }(window, document, 'ttq');
 </script>
 <!-- TikTok Pixel Code End -->
-<style>
-  :root {
-    --ink: #0E1A1C;
-    --surface: #16292B;
-    --surface-2: #1C3134;
-    --line: #ffffff14;
-    --line-soft: #ffffff0a;
-    --teal: #5FAFA4;
-    --teal-dim: #5FAFA433;
-    --rust: #C98368;
-    --rust-dim: #C9836822;
-    --text: #EEF3F1;
-    --text-mute: #93A6A2;
-    --page: #FFFFFF;
-    --page-text: #0E1A1C;
-    --page-mute: #5B6865;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-font-smoothing: antialiased; }
-  .hidden { display: none !important; }
-
-  body {
-    background: var(--ink);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    line-height: 1.5;
-    overflow-x: hidden;
-    position: relative;
-  }
-
-  .bg-texture {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background-repeat: repeat;
-    background-size: 420px 420px;
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  body > * { position: relative; z-index: 1; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise 0.9s cubic-bezier(.16,1,.3,1) both; }
-    .reveal-1 { animation-delay: 0.05s; }
-    .reveal-2 { animation-delay: 0.25s; }
-    .reveal-3 { animation-delay: 0.5s; }
-    .reveal-4 { animation-delay: 0.7s; }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
-
-  .hero {
-    min-height: 70svh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 3rem 1.5rem 3rem;
-    position: relative;
-  }
-
-  .site-header {
-    padding: 1.6rem 1.5rem 1.1rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  .site-header-inner {
-    max-width: 700px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .site-brand {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1.05rem;
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .header-auth-btn {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 0.85rem;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--text-mute);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .header-auth-btn:hover { border-color: var(--teal); color: var(--teal); }
-  .header-auth-btn.logout { border-color: #C98368; color: #C98368; }
-  .header-auth-btn.logout:hover { background: #C9836822; }
-
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: none;
-    pointer-events: none;
-  }
-
-  .kicker {
-    font-family: 'Fraunces', serif;
-    font-weight: 600;
-    font-size: 1.15rem;
-    color: var(--teal);
-    letter-spacing: 0.02em;
-    max-width: 30ch;
-    margin-bottom: 1.75rem;
-    text-shadow: 0 0 22px var(--teal-dim);
-  }
-
-  .teaser-slots {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.6rem;
-    margin-bottom: 1.75rem;
-    width: 100%;
-    max-width: 480px;
-  }
-
-  .teaser-reel {
-    --cat-color: var(--teal);
-    min-width: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 1rem 0.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.6rem;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(.34,1.56,.64,1);
-  }
-
-  .teaser-window {
-    height: 9.6rem;
-    overflow: hidden;
-    position: relative;
-    width: 100%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  }
-
-  .teaser-strip {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-  }
-
-  .teaser-tile {
-    height: 9.6rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.85rem;
-  }
-
-  .teaser-tile .t-emoji { font-size: clamp(1.3rem, 5.5vw, 1.7rem); }
-
-  .teaser-tile .t-num {
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    font-size: clamp(1.5rem, 7vw, 2.1rem);
-    color: var(--text-mute);
-  }
-
-  .teaser-reel.landed .teaser-tile .t-num {
-    color: var(--cat-color);
-    text-shadow: 0 0 18px var(--cat-color);
-  }
-
-  .teaser-tile .t-label {
-    font-size: clamp(0.6rem, 2.6vw, 0.72rem);
-    font-weight: 600;
-    color: var(--text-mute);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .teaser-reel.landed {
-    border-color: var(--cat-color);
-    box-shadow: 0 0 30px -6px var(--cat-color);
-    animation: teaserLandPulse 0.4s ease;
-  }
-
-  @keyframes teaserLandPulse {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.08); }
-    100% { transform: scale(1); }
-  }
-
-  .teaser-label {
-    font-size: clamp(0.55rem, 2.4vw, 0.65rem);
-    font-weight: 600;
-    color: var(--text-mute);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    text-align: center;
-  }
-
-  .score-caption {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--text-mute);
-    margin-bottom: 3rem;
-  }
-
-  .score-caption b { color: var(--text); font-weight: 400; }
-
-  h1 {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(2rem, 5.2vw, 3.4rem);
-    max-width: 18ch;
-    letter-spacing: -0.01em;
-    margin-bottom: 1.25rem;
-  }
-
-  .hero-sub {
-    color: var(--text-mute);
-    font-size: 1.05rem;
-    max-width: 42ch;
-    margin-bottom: 2.75rem;
-  }
-
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    background: var(--teal);
-    color: #082220;
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 1.05rem;
-    padding: 1rem 2.1rem;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 0.25s cubic-bezier(.16,1,.3,1), box-shadow 0.25s ease;
-    box-shadow: 0 0 0 0 var(--teal-dim);
-  }
-
-  .cta:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px -8px var(--teal-dim);
-  }
-
-  .cta-note {
-    margin-top: 1rem;
-    font-size: 0.85rem;
-    color: var(--text-mute);
-  }
-
-  .list-preview {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1.5rem 6rem;
-    text-align: center;
-  }
-
-  .list-preview-label {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.3rem, 3vw, 1.7rem);
-    color: var(--text);
-    margin-bottom: 0.6rem;
-  }
-
-  .list-preview-sub {
-    color: var(--text-mute);
-    font-size: 0.95rem;
-    max-width: 46ch;
-    margin: 0 auto 2.5rem;
-  }
-
-  .category { margin-top: 2rem; text-align: left; }
-  .category:first-child { margin-top: 0; }
-
-  .category-title {
-    font-size: 1.12rem;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .habit-btn {
-    display: block;
-    width: 100%;
-    text-align: left;
-    font-family: 'Inter', sans-serif;
-    font-size: 1.08rem;
-    font-weight: 500;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 1.1rem 1.3rem;
-    margin-bottom: 0.6rem;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-
-  .habit-btn:hover { border-color: var(--teal); }
-
-  .habit-btn.active {
-    background: var(--teal);
-    border-color: var(--teal);
-    color: #082220;
-    font-weight: 600;
-    box-shadow: 0 4px 18px -4px var(--teal-dim);
-  }
-
-  .picker-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    margin-top: 2.5rem;
-    flex-wrap: wrap;
-  }
-
-  .picker-count {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--text-mute);
-  }
-
-  .today-label {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.2rem, 3.4vw, 1.5rem);
-    color: var(--teal);
-    text-align: center;
-    margin-bottom: 1.25rem;
-    text-shadow: 0 0 22px var(--teal-dim);
-  }
-
-  .picker-count b { color: var(--teal); font-weight: 400; }
-
-  .steps {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 5rem 1.5rem 6rem;
-  }
-
-  .steps-head {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    text-align: center;
-    margin-bottom: 3.5rem;
-  }
-
-  .step-list { display: flex; flex-direction: column; }
-
-  .step {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: 1.25rem;
-    padding: 1.75rem 0;
-  }
-
-  .step-index {
-    font-family: 'Space Mono', monospace;
-    color: var(--teal);
-    font-size: 1.05rem;
-    padding-top: 0.1rem;
-  }
-
-  .step-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 0.4rem; }
-  .step-desc { color: var(--text-mute); font-size: 0.95rem; max-width: 48ch; }
-
-  .trust {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 0 1.5rem 6rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2.5rem;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .trust-item { flex: 1 1 160px; color: var(--text-mute); font-size: 0.88rem; }
-  .trust-item b {
-    display: block;
-    color: var(--text);
-    font-family: 'Fraunces', serif;
-    font-size: 1.4rem;
-    font-weight: 500;
-    margin-bottom: 0.3rem;
-  }
-
-  .closing {
-    text-align: center;
-    padding: 5rem 1.5rem 6rem;
-  }
-
-  .closing h2 {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.6rem, 3.4vw, 2.3rem);
-    max-width: 20ch;
-    margin: 0 auto 2rem;
-  }
-
-  footer { text-align: center; padding: 2rem 1.5rem 3rem; color: var(--text-mute); font-size: 0.8rem; }
-
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-  .reveal-cta {
-    text-align: center;
-    margin-bottom: 2.5rem;
-  }
-
-  .reveal-headline {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.4rem, 3.4vw, 1.8rem);
-    margin-bottom: 0.5rem;
-  }
-
-  .reveal-sub {
-    color: var(--text-mute);
-    font-size: 0.95rem;
-    max-width: 42ch;
-    margin: 0 auto 1.75rem;
-  }
-
-  .spin-btn {
-    font-family: 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: 1.05rem;
-    padding: 1rem 2.1rem;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    background: var(--teal);
-    color: #082220;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 0 0 0 var(--teal-dim);
-  }
-
-  .spin-btn:hover {
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 10px 30px -8px var(--teal-dim);
-  }
-
-  .slot-machine {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.6rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .reel {
-    --cat-color: var(--teal);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 1rem 0.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 0.9rem;
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .reel.landed {
-    border-color: var(--cat-color);
-    box-shadow: 0 0 34px -6px var(--cat-color);
-    transform: scale(1.02);
-  }
-
-  .reel-emoji { font-size: 1.6rem; }
-
-  .reel-window {
-    height: 9.6rem;
-    overflow: hidden;
-    position: relative;
-    width: 100%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  }
-
-  .reel-strip {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-  }
-
-  .reel-tile {
-    height: 9.6rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.85rem;
-  }
-
-  .reel-tile .r-emoji { font-size: clamp(1.3rem, 5.5vw, 1.7rem); line-height: 1; }
-
-  .reel-tile .r-value {
-    font-family: 'Space Mono', monospace;
-    font-size: clamp(1.5rem, 7vw, 2.1rem);
-    font-weight: 700;
-    color: var(--text-mute);
-    line-height: 1;
-  }
-
-  .reel.landed .reel-tile .r-value {
-    color: var(--cat-color);
-    text-shadow: 0 0 18px var(--cat-color);
-  }
-
-  .reel-tile .r-label {
-    font-size: clamp(0.6rem, 2.6vw, 0.72rem);
-    font-weight: 600;
-    color: var(--text-mute);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    white-space: normal;
-    max-width: 100%;
-    padding: 0 0.1rem;
-  }
-
-  .reel-tile .r-sub {
-    font-size: clamp(0.5rem, 2.2vw, 0.6rem);
-    color: var(--text-mute);
-  }
-
-  .reel-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-mute);
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-  }
-
-  .reel-value {
-    font-family: 'Space Mono', monospace;
-    font-size: 2.1rem;
-    font-weight: 700;
-    color: var(--text-mute);
-    line-height: 1;
-    transition: color 0.2s ease;
-  }
-
-  .reel.landed .reel-value {
-    color: var(--cat-color);
-    text-shadow: 0 0 18px var(--cat-color);
-  }
-
-  .reel-sub { font-size: 0.68rem; color: var(--text-mute); }
-
-  @media (max-width: 480px) {
-    .list-preview { padding-bottom: 1.25rem; }
-    .slot-machine {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-      padding-top: 0;
-    }
-    .reel-emoji { font-size: clamp(1.1rem, 6vw, 1.7rem); }
-    .reel-label { font-size: clamp(0.58rem, 2.6vw, 0.68rem); }
-    .reel-value { font-size: clamp(1.4rem, 8vw, 1.8rem); }
-    .reel-sub { font-size: clamp(0.55rem, 2.5vw, 0.65rem); }
-  }
-
-  .sample-table {
-    background: linear-gradient(160deg, var(--surface), var(--surface-2));
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 1.75rem;
-    margin-bottom: 3rem;
-    text-align: left;
-    box-shadow: 0 0 40px -20px var(--teal-dim);
-  }
-
-  .sample-label {
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    font-size: 0.72rem;
-    color: var(--teal);
-    background: color-mix(in srgb, var(--teal) 18%, var(--ink));
-    border: 1.5px solid var(--teal);
-    display: inline-block;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    margin-bottom: 0.9rem;
-    box-shadow: 0 0 16px -6px var(--teal);
-  }
-
-  .sample-headline {
-    font-family: 'Fraunces', serif;
-    font-weight: 600;
-    font-size: 1.3rem;
-    margin-bottom: 0.4rem;
-    color: var(--teal);
-    text-shadow: 0 0 18px rgba(95,175,164,0.35);
-  }
-
-  .sample-sub {
-    color: var(--text-mute);
-    font-size: 0.88rem;
-    margin-bottom: 1.5rem;
-    max-width: 48ch;
-  }
-
-  .sample-chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.6rem;
-    height: 130px;
-    margin-bottom: 0.5rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 0.1rem 0.25rem;
-  }
-
-  .sample-bar-col {
-    flex: 0 0 auto;
-    width: 44px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    position: relative;
-    cursor: pointer;
-    border-radius: 8px;
-    padding-top: 1.5rem;
-    transition: background 0.15s ease;
-  }
-
-  .sample-bar-col:hover,
-  .sample-bar-col.active { background: var(--surface-2); }
-
-  .bar-tooltip {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-4px);
-    background: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.45rem 0.7rem;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.15s ease;
-    z-index: 5;
-    text-align: center;
-  }
-
-  .bar-tooltip b { color: var(--teal); font-family: 'Space Mono', monospace; }
-
-  .sample-bar-col:hover .bar-tooltip { opacity: 1; }
-
-  .sample-bar-value {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--text-mute);
-  }
-
-  .sample-bar {
-    width: 100%;
-    max-width: 30px;
-    background: linear-gradient(to top, var(--teal), #5FAFA466);
-    border-radius: 6px 6px 2px 2px;
-  }
-
-  .sample-bar-col.last .sample-bar { background: linear-gradient(to top, var(--teal), #8FCFC4); }
-  .sample-bar-col.last .sample-bar-value { color: var(--teal); font-weight: 700; }
-
-  .sample-day {
-    font-size: 0.72rem;
-    color: var(--text-faint, var(--text-mute));
-    margin-top: 0.3rem;
-  }
-
-  .day-detail {
-    display: none;
-    background: var(--ink);
-    border: 1px solid var(--teal);
-    border-radius: 12px;
-    padding: 1.1rem 1.25rem;
-    margin-top: 1rem;
-  }
-
-  .day-detail.show { display: block; }
-
-  .day-detail-date {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.78rem;
-    color: var(--teal);
-    margin-bottom: 0.6rem;
-  }
-
-  .day-detail-score {
-    font-size: 0.92rem;
-    margin-bottom: 0.6rem;
-  }
-
-  .day-detail-score b { font-family: 'Space Mono', monospace; color: var(--teal); }
-
-  .day-detail-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .day-detail-tag {
-    font-size: 0.78rem;
-    color: var(--text-mute);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-  }
-
-  .day-detail-empty { font-size: 0.85rem; color: var(--text-mute); }
-
-  .sample-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: 1.75rem;
-    padding-top: 1.5rem;
-  }
-
-  .sample-stat-value {
-    font-family: 'Space Mono', monospace;
-    font-size: 1.3rem;
-    color: var(--teal);
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-  }
-
-  .sample-stat-label {
-    font-size: 0.8rem;
-    color: var(--text-mute);
-  }
-
-  .sample-matrix-intro {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--rust);
-    background: color-mix(in srgb, var(--rust) 18%, var(--ink));
-    border: 1.5px solid var(--rust);
-    display: inline-block;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    margin: 1.75rem 0 0.9rem;
-  }
-
-  .sample-matrix-wrap { overflow-x: auto; margin-top: 0.5rem; }
-
-  .sample-matrix {
-    border-collapse: collapse;
-    width: 100%;
-    min-width: 420px;
-  }
-
-  .sample-matrix th {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--text-mute);
-    text-align: center;
-    padding: 0.35rem 0.3rem;
-    white-space: nowrap;
-  }
-
-  .sample-matrix .matrix-cat-row td {
-    font-weight: 700;
-    font-size: 0.82rem;
-    color: var(--cat-color);
-    background: color-mix(in srgb, var(--cat-color) 14%, var(--surface));
-    padding: 0.45rem 0.7rem;
-    border-radius: 8px;
-  }
-
-  .sample-matrix .matrix-habit-name {
-    font-size: 0.8rem;
-    color: var(--text);
-    padding: 0.45rem 0.7rem 0.45rem 1.15rem;
-    white-space: nowrap;
-  }
-
-  .sample-matrix td { text-align: center; padding: 0.3rem; }
-
-  .sample-matrix .matrix-dot {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    border-radius: 6px;
-  }
-
-  /* ---------- Signup / login box ---------- */
-
-  .auth-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 2rem;
-  }
-
-  .auth-box h2 {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1.35rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .auth-box > p, #pitchView > p {
-    color: var(--text-mute);
-    font-size: 0.95rem;
-    margin-bottom: 1.5rem;
-    max-width: 50ch;
-  }
-
-  .anon-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    background: var(--teal-dim);
-    border: 1px solid var(--teal);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
-    font-size: 0.85rem;
-    color: var(--teal);
-    margin-bottom: 1.5rem;
-  }
-
-  .auth-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .auth-form input {
-    background: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    padding: 0.85rem 1.1rem;
-  }
-
-  .auth-form input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-
-  .auth-actions {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    margin-top: 0.25rem;
-  }
-
-  .btn {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.85rem 1.5rem;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    background: var(--teal);
-    color: #082220;
-    transition: transform 0.2s ease;
-    text-decoration: none;
-    display: inline-block;
-  }
-
-  .btn:hover { transform: translateY(-1px); }
-
-  .btn-ghost {
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--text-mute);
-  }
-
-  .auth-msg {
-    font-size: 0.85rem;
-    margin-top: 0.75rem;
-  }
-
-  .auth-msg.error { color: var(--rust); }
-  .auth-msg.success { color: var(--teal); }
-
-  .link-btn {
-    background: none;
-    border: none;
-    color: var(--text-mute);
-    font-size: 0.85rem;
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 0.4rem 0;
-    align-self: flex-start;
-  }
-
-  .link-btn:hover { color: var(--teal); }
-
-  .saved-view { display: none; }
-  .saved-view.show { display: block; }
-  .saved-view .nickname { color: var(--text); font-weight: 600; }
-
-
-  .hidden { display: none !important; }
-  .levels-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 1.4rem 1.1rem 1.2rem;
-    margin-bottom: 1.25rem;
-  }
-  .levels-head { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.35rem; margin-bottom: 0.3rem; }
-  .levels-sub { color: var(--text-mute); font-size: 0.92rem; margin-bottom: 1rem; line-height: 1.5; }
-  .levels-box .lv-card { background: var(--ink); }
-  .code-hint { color: var(--text-mute); font-size: 0.88rem; line-height: 1.5; }
-  .code-hint b { color: var(--text); font-weight: 600; }
-  .code-input { font-family: 'Space Mono', monospace; font-size: 1.4rem !important; letter-spacing: 0.35em; text-align: center; }
-  .code-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-
-  .nothing-btn {
-    display: block; width: 100%;
-    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1.1rem;
-    padding: 1.15rem 1.3rem; border-radius: 14px; cursor: pointer;
-    background: linear-gradient(135deg, #5FAFA4, #4C9A90); color: #082220; border: none;
-    box-shadow: 0 8px 26px -10px var(--teal); transition: transform 0.15s ease;
-    margin-top: 1.25rem;
-  }
-  .nothing-btn:hover { transform: translateY(-2px); }
-  .or-divider { display: flex; align-items: center; gap: 0.75rem; color: var(--text-mute); font-size: 0.85rem; margin: 1.6rem 0 1.4rem; }
-  .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-  .category-title { color: var(--cat-color) !important; }
-  .habit-btn.active {
-    background: var(--cat-color) !important; border-color: var(--cat-color) !important;
-    box-shadow: 0 4px 18px -6px var(--cat-color) !important;
-  }
-  .t-grow, .r-grow { font-size: clamp(1.9rem, 8.5vw, 2.5rem) !important; line-height: 1; text-shadow: none !important; }
-  .reel-tile .r-sub { font-size: clamp(0.55rem, 2.4vw, 0.66rem); font-weight: 700; letter-spacing: 0.04em; }
-  .reel-tile .r-sub.ok { color: #4CAF7D; }
-  .reel-tile .r-sub.bad { color: #D9534F; }
-  .reel.landed.marked { border-color: #D9534F88; box-shadow: 0 0 26px -8px #D9534F; }
-  .slot-machine.jackpot .reel { border-color: #E8B04B; box-shadow: 0 0 34px -4px #E8B04B; animation: jackpotPulse 0.9s ease 3; }
-  @keyframes jackpotPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-  .result-banner { text-align: center; margin: 0.25rem 0 1.75rem; }
-  .result-banner .rb-big { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(1.4rem, 5vw, 1.9rem); color: var(--text); }
-  .result-banner .rb-small { color: var(--text-mute); font-size: 0.9rem; margin-top: 0.3rem; }
-  .result-banner.jackpot .rb-big { color: #E8B04B; text-shadow: 0 0 24px #E8B04B88; letter-spacing: 0.06em; animation: jackpotPulse 0.9s ease 3; }
-  .hero-sub b { color: var(--text); font-weight: 600; }
-
-  /* ---- White page, original dark components ---- */
-  body { background: var(--page) !important; color: var(--page-text); }
-  .brand, .site-brand, header a { color: var(--page-text) !important; }
-  .header-auth-btn { color: var(--page-mute); border-color: #0E1A1C26; }
-  .kicker { text-shadow: none; }
-  .score-caption, .hero-sub, .cta-note, .cta-note a, footer, .or-divider { color: var(--page-mute) !important; }
-  .hero h1, .list-preview-label, .result-banner .rb-big, .hero-sub b { color: var(--page-text) !important; }
-  .result-banner .rb-small { color: var(--page-mute); }
-  .result-banner.jackpot .rb-big { color: #C99526 !important; }
-  .or-divider::before, .or-divider::after { background: #0E1A1C1a; }
-  .levels-box, .auth-box, .habit-btn, .reel, .teaser-reel { color: var(--text); }
-</style>
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -1038,305 +47,140 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     })(window, document, "clarity", "script", "ypu6j0pcm2");
 </script>
 <!-- End Microsoft Clarity -->
+<style>
+  .hero { text-align: center; padding: 1.2rem 0 0.5rem; }
+  .teaser-caption { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--text-mute); margin-top: 1.1rem; }
+  .hero h1 { font-size: clamp(2rem, 9vw, 3rem); line-height: 1.1; margin: 1.8rem 0 0.9rem; text-shadow: 0 2px 0 #000, 0 0 30px rgba(214,170,92,.25); }
+  .hero-sub { color: var(--text-mute); max-width: 34ch; margin: 0 auto; font-size: 1.02rem; }
+  .rule { display: inline-block; margin-top: 1rem; font-weight: 600; color: var(--text); padding: 0.55rem 0.9rem; border-radius: 12px; background: #0b1618cc; border: 1px solid #ffffff14; font-size: 0.92rem; }
+  .picker-head { text-align: center; }
+  .picker-head h2 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+  .or { display: flex; align-items: center; gap: 0.75rem; color: var(--text-mute); font-size: 0.85rem; margin: 1.6rem 0 0.4rem; }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: #ffffff1a; }
+  .spin-bar {
+    position: sticky; bottom: 0; z-index: 15; margin-top: 1.2rem;
+    padding: 0.8rem 0 calc(0.8rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, rgba(11,22,24,.95) 30%);
+  }
+  .spin-bar .count { text-align: center; font-size: 0.82rem; color: var(--text-mute); margin-bottom: 0.55rem; }
+  .spin-bar .count b { color: var(--text); }
+  .result-head { text-align: center; padding-top: 1rem; }
+  .result-actions { text-align: center; margin-top: 0.6rem; }
+</style>
 </head>
 <body>
+<div class="wheat back" aria-hidden="true"></div>
+<div class="wheat front" aria-hidden="true"></div>
 
-  <header class="site-header" id="siteHeader">
-    <div class="site-header-inner">
-      <a class="site-brand" href="index.html">Home</a>
-      <button class="header-auth-btn" id="headerAuthBtn" onclick="headerAuthAction()"></button>
-    </div>
-  </header>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html">Life <span>Score</span></a>
+    <button class="icon-btn sound-btn" onclick="Sound.toggle()" aria-label="Sound on — tap to mute">🔊</button>
+    <button class="header-auth-btn" id="headerAuthBtn" onclick="headerAuthAction()">Log in</button>
+  </div>
+</header>
 
-  <section class="hero" id="heroSection">
-    <p class="kicker reveal reveal-1">The 21-day freedom game</p>
+<main class="wrap">
 
-    <div class="teaser-slots reveal reveal-2" id="teaserSlots">
-      <div class="teaser-reel" id="teaserReel0"><div class="teaser-window"><div class="teaser-strip" id="teaserStrip0"></div></div></div>
-      <div class="teaser-reel" id="teaserReel1"><div class="teaser-window"><div class="teaser-strip" id="teaserStrip1"></div></div></div>
-      <div class="teaser-reel" id="teaserReel2"><div class="teaser-window"><div class="teaser-strip" id="teaserStrip2"></div></div></div>
-      <div class="teaser-reel" id="teaserReel3"><div class="teaser-window"><div class="teaser-strip" id="teaserStrip3"></div></div></div>
-    </div>
-    <p class="score-caption reveal reveal-2">not your garden yet — spin your own below</p>
-
-    <h1 class="reveal reveal-3">What we don't quit,<br>we choose.</h1>
-    <p class="hero-sub reveal reveal-3">Four freedoms — mind, body, money, time — planted like seeds.<br><b>Don't mark it tomorrow, it grows. Mark it, it shrinks.</b></p>
+  <!-- ===== Hero: always-spinning teaser reels ===== -->
+  <section class="hero" id="hero">
+    <p class="kicker">The freedom slot</p>
+    <div id="teaserBank"></div>
+    <p class="teaser-caption">not your reels yet — spin your own below</p>
+    <h1>What we don't quit,<br>we choose.</h1>
+    <p class="hero-sub">Five freedoms — mind, money, body, time and social life. Mark what showed up in the last 24 hours, spin, and see how free you were today.</p>
+    <p class="rule">Fewer marks → better reels. All five Excellent = 🎰 JACKPOT</p>
   </section>
 
-  <section class="list-preview" id="pickerSection">
-    <div id="pickerIntro">
-      <p class="list-preview-label">What showed up in the last 24 hours?</p>
-      <button class="nothing-btn" onclick="spinClean()">✨ Nothing today — spin</button>
-      <p class="or-divider"><span>or mark what showed up</span></p>
-      <div id="habitSection"></div>
-
-      <div class="picker-footer">
-        <span class="picker-count"><b id="selCount">0</b> / 12 marked</span>
-        <button class="cta" id="revealBtn" onclick="startSpin()">🎰 Spin my reels</button>
-      </div>
-      <p class="cta-note">Free · No sign-up to spin · <a href="history.html" style="color:var(--text-mute);">Already playing? Log in</a></p>
+  <!-- ===== Today's check-in ===== -->
+  <section class="section" id="picker">
+    <div class="picker-head">
+      <h2>What showed up in the last 24 hours?</h2>
+      <p class="muted">Be honest — it's only for you.</p>
     </div>
-
-    <p class="today-label hidden" id="todayLabel">Today's reels</p>
-    <div class="slot-machine hidden" id="slotMachine"></div>
-    <div class="result-banner hidden" id="resultBanner"></div>
-
-    <div class="post-reveal hidden" id="postReveal">
-      <div class="levels-box">
-        <p class="levels-head">Your garden</p>
-        <p class="levels-sub" id="levelsSub"></p>
-        <div class="lv-grid" id="levelGrid"></div>
-        <div id="levelLadder"></div>
-      </div>
-
-      <div class="auth-box">
-        <div id="autoSavedView" class="hidden">
-          <h2>Today's check-in saved ✓</h2>
-          <p>Logged in as <span class="nickname" id="autoSavedEmail"></span>. Your garden is up to date — come back tomorrow and spin again.</p>
-          <a class="btn" href="history.html">See my garden</a>
-        </div>
-
-        <div id="pitchView">
-          <h2>Join the game</h2>
-          <p>Your garden only grows if it's saved. Join free and tomorrow your seeds can sprout. Skip it and today's spin is gone.</p>
-          <div class="anon-note">
-            <span>🔒</span>
-            <span>Your email is only used for your account and password resets — never shared or shown to anyone.</span>
-          </div>
-
-          <div class="auth-form" id="loginStep">
-            <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
-            <input type="password" id="password" placeholder="Password (6+ characters)" autocomplete="current-password">
-            <div class="auth-actions">
-              <button class="btn" id="joinBtn" onclick="joinOrLogin()">Join &amp; save today</button>
-              <button class="btn btn-ghost" onclick="skipSave()">Not now</button>
-            </div>
-            <button class="link-btn" onclick="startForgot()">Forgot password?</button>
-          </div>
-
-          <div class="auth-form hidden" id="resetStep">
-            <p class="code-hint">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute — check spam too.</p>
-            <input type="text" id="code" class="code-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-            <input type="password" id="newPassword" placeholder="New password (6+ characters)" autocomplete="new-password">
-            <div class="auth-actions">
-              <button class="btn" id="resetBtn" onclick="finishReset()">Save password &amp; continue</button>
-            </div>
-            <div class="code-links">
-              <button class="link-btn" onclick="startForgot(true)">Send a new code</button>
-              <button class="link-btn" onclick="backToLogin()">Back</button>
-            </div>
-          </div>
-
-          <p class="auth-msg" id="authMsg"></p>
-        </div>
-
-        <div id="savedView" class="saved-view">
-          <h2>You're in ✓</h2>
-          <p>Today is saved under <span class="nickname" id="savedEmail"></span>. Come back tomorrow and spin again — watch your seeds sprout.</p>
-          <a class="btn" href="history.html">See my garden</a>
-        </div>
-      </div>
-
+    <div style="margin-top:1.3rem;"><button class="btn btn-gold btn-big" onclick="spinClean()">✨ Nothing today — spin</button></div>
+    <p class="or">or mark what showed up</p>
+    <div id="habitList"></div>
+    <div class="spin-bar">
+      <p class="count"><b id="markCount">0</b> marked</p>
+      <button class="btn btn-big" id="spinBtn" onclick="startSpin()">🎰 Spin my reels</button>
     </div>
   </section>
 
-  <footer>Life Score — what we don't quit, we choose</footer>
+  <!-- ===== Result ===== -->
+  <section class="section hidden" id="result">
+    <div class="result-head">
+      <p class="kicker">Today's reels</p>
+    </div>
+    <div id="resultBank"></div>
+    <div class="result-banner" id="resultBanner"></div>
+    <div class="result-actions"><button class="link-btn" onclick="backToPicker()">← Change my answers</button></div>
+
+    <div id="afterSpin" class="hidden" style="margin-top:1.6rem;">
+
+      <!-- Logged in: saved + day-by-day -->
+      <div class="card hidden" id="savedCard">
+        <h2>Today is saved ✓</h2>
+        <p class="muted">Logged in as <b id="savedEmail"></b>. Come back tomorrow and spin again — here is your pattern so far.</p>
+        <div id="myDays"></div>
+        <p style="margin-top:1.2rem;"><a class="btn btn-ghost" href="history.html">Open my days</a></p>
+      </div>
+
+      <!-- Guest: join -->
+      <div class="card" id="joinCard">
+        <h2>Save today &amp; keep playing</h2>
+        <p class="muted">Join free and every spin is saved. Come back each day and watch your pattern, day by day — red where a habit showed up, green where you stayed free. Skip it and today's spin is gone.</p>
+
+        <div class="form" id="loginStep">
+          <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
+          <input type="password" id="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+          <div class="row">
+            <button class="btn" id="joinBtn" onclick="joinOrLogin()">Join &amp; save today</button>
+            <button class="btn btn-ghost" onclick="skipSave()">Not now</button>
+          </div>
+          <button class="link-btn" onclick="startForgot()">Forgot password?</button>
+        </div>
+
+        <div class="form hidden" id="resetStep">
+          <p class="hint muted">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute — check spam too.</p>
+          <input type="text" id="code" class="code-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <input type="password" id="newPassword" placeholder="New password (6+ characters)" autocomplete="new-password">
+          <button class="btn" id="resetBtn" onclick="finishReset()">Save password &amp; continue</button>
+          <div class="row" style="gap:1.2rem;">
+            <button class="link-btn" onclick="startForgot(true)">Send a new code</button>
+            <button class="link-btn" onclick="backToLogin()">Back</button>
+          </div>
+        </div>
+
+        <p class="msg" id="authMsg"></p>
+        <div class="note"><span>🔒</span><span>Your email is only used for your account and password resets — never shared or shown to anyone.</span></div>
+      </div>
+
+      <!-- Guest who skipped -->
+      <div class="card hidden" id="skippedCard">
+        <h2>No problem</h2>
+        <p class="muted">Nothing was saved. Spin again any day — join whenever you want to keep your days.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== How it works ===== -->
+  <details class="how">
+    <summary>How are the reels rated? ⓘ</summary>
+    <div class="how-body">
+      <p>Each freedom is rated only on <b>today</b> — by how many of its habits stayed clean in the last 24 hours:</p>
+      <div class="scale"><span>All clean → Excellent</span><span>¾ clean → Good</span><span>½ clean → Fair</span><span>Some clean → Weak</span><span>None clean → Poor</span></div>
+      <p style="margin-top:0.8rem;">The <b>⭐ Total</b> reel combines all five. Keep all five Excellent and the machine pays out: <b>🎰 JACKPOT</b>. Tomorrow is always a new spin.</p>
+    </div>
+  </details>
+
+</main>
+
+<footer>Life Score — what we don't quit, we choose</footer>
 
 <script src="lifescore.js"></script>
 <script>
-  // Casino-style teaser reels — spin-and-land in bursts (not continuously),
-  // pausing between bursts, then spinning again. While spinning, the emoji,
-  // number AND label all change together, like real slot machine symbols.
-  // Includes sound, unlocked on the visitor's first tap/click (browsers
-  // block audio autoplay before any user gesture — this is unavoidable).
-
-  const TEASER_SYMBOLS = [
-    { emoji: '🧠', label: 'Mental', color: '#7DA3D6' },
-    { emoji: '💪', label: 'Physical', color: '#5FAFA4' },
-    { emoji: '💰', label: 'Financial', color: '#E8B04B' },
-    { emoji: '⏳', label: 'Time', color: '#B98AE0' }
-  ];
-
-  function randomTeaserSymbol() {
-    return TEASER_SYMBOLS[Math.floor(Math.random() * TEASER_SYMBOLS.length)];
-  }
-
-  let teaserAudioCtx = null;
-  function unlockTeaserAudio() {
-    if (!teaserAudioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) teaserAudioCtx = new AC();
-    }
-    if (teaserAudioCtx && teaserAudioCtx.state === 'suspended') {
-      teaserAudioCtx.resume();
-    }
-  }
-  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
-    document.addEventListener(evt, unlockTeaserAudio, { once: true, passive: true })
-  );
-
-  function playTeaserTick() {
-    if (!teaserAudioCtx) return;
-    const o = teaserAudioCtx.createOscillator();
-    const g = teaserAudioCtx.createGain();
-    o.type = 'square';
-    o.frequency.value = 600 + Math.random() * 200;
-    g.gain.value = 0.09;
-    o.connect(g); g.connect(teaserAudioCtx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, teaserAudioCtx.currentTime + 0.05);
-    o.stop(teaserAudioCtx.currentTime + 0.06);
-  }
-
-  function playTeaserLand(freq) {
-    if (!teaserAudioCtx) return;
-    const o = teaserAudioCtx.createOscillator();
-    const g = teaserAudioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.value = freq;
-    g.gain.value = 0.26;
-    o.connect(g); g.connect(teaserAudioCtx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, teaserAudioCtx.currentTime + 0.32);
-    o.stop(teaserAudioCtx.currentTime + 0.32);
-  }
-
-  const TEASER_LAND_FREQS = [440, 494, 554, 659];
-
-  // A real mechanical-reel motion: a tall strip of symbol tiles (emoji +
-  // number + label, moving together as one unit) slides past a small
-  // window, easing to a stop on the final tile — not just text swapping.
-  const TILE_HEIGHT_REM = 9.6;
-  const TILES_PER_SPIN = 10;
-
-  function randomStage() { return STAGES[Math.floor(Math.random() * STAGES.length)]; }
-
-  function buildTile(sym, stage) {
-    return `<div class="teaser-tile"><span class="t-emoji">${sym.emoji}</span><span class="t-num t-grow">${stage.emoji}</span><span class="t-label">${stage.name}</span></div>`;
-  }
-
-  function spinOneTeaserReel(i, startDelay) {
-    const reelEl = document.getElementById('teaserReel' + i);
-    const stripEl = document.getElementById('teaserStrip' + i);
-    const finalSym = randomTeaserSymbol();
-    const finalNum = randomStage();
-    const spinMs = 950;
-
-    setTimeout(() => {
-      let html = '';
-      for (let t = 0; t < TILES_PER_SPIN; t++) {
-        html += buildTile(randomTeaserSymbol(), randomStage());
-      }
-      html += buildTile(finalSym, finalNum);
-      stripEl.innerHTML = html;
-
-      // Reset instantly to the top, then animate the slide on the next frame.
-      stripEl.style.transition = 'none';
-      stripEl.style.transform = 'translateY(0)';
-      reelEl.classList.add('spinning');
-      void stripEl.offsetHeight; // force reflow so the reset takes effect first
-
-      requestAnimationFrame(() => {
-        stripEl.style.transition = `transform ${spinMs}ms cubic-bezier(.15,.65,.25,1)`;
-        stripEl.style.transform = `translateY(-${TILES_PER_SPIN * TILE_HEIGHT_REM}rem)`;
-      });
-
-      const tickTotal = 12;
-      let tickCount = 0;
-      const tickIv = setInterval(() => {
-        playTeaserTick();
-        tickCount++;
-        if (tickCount >= tickTotal) clearInterval(tickIv);
-      }, spinMs / tickTotal);
-
-      setTimeout(() => {
-        reelEl.classList.remove('spinning');
-        reelEl.style.setProperty('--cat-color', finalSym.color);
-        reelEl.classList.add('landed');
-        playTeaserLand(TEASER_LAND_FREQS[i]);
-        setTimeout(() => reelEl.classList.remove('landed'), 400);
-      }, spinMs);
-    }, startDelay);
-  }
-
-  function runTeaserBurst() {
-    for (let i = 0; i < 4; i++) spinOneTeaserReel(i, i * 180);
-  }
-
-  // Only spin (and make sound) while the reels are actually visible on
-  // screen — pauses the moment the visitor scrolls past them, resumes
-  // the moment they scroll back. Navigating to another page stops it
-  // entirely since this whole script is gone with the old page.
-  let teaserInterval = null;
-  const teaserObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        if (!teaserInterval) {
-          runTeaserBurst();
-          teaserInterval = setInterval(runTeaserBurst, 5000);
-        }
-      } else if (teaserInterval) {
-        clearInterval(teaserInterval);
-        teaserInterval = null;
-      }
-    });
-  }, { threshold: 0.3 });
-
-  teaserObserver.observe(document.getElementById('teaserSlots'));
-</script>
-
-<script>
-  const categories = FREEDOM_KEYS.map(key => ({
-    key,
-    name: FREEDOM_SHORT_LABELS[key],
-    emoji: FREEDOM_CATEGORIES[key].emoji,
-    color: FREEDOM_CATEGORIES[key].color,
-    habits: FREEDOM_CATEGORIES[key].items
-  }));
-
-  const TOTAL_HABITS = categories.reduce((sum, c) => sum + c.habits.length, 0);
-  const state = new Set();
-  const section = document.getElementById('habitSection');
-
-  categories.forEach(cat => {
-    const catDiv = document.createElement('div');
-    catDiv.className = 'category';
-    catDiv.style.setProperty('--cat-color', cat.color);
-    const title = document.createElement('p');
-    title.className = 'category-title';
-    title.innerHTML = `<span>${cat.emoji}</span><span>${cat.name}</span>`;
-    catDiv.appendChild(title);
-
-    cat.habits.forEach(habit => {
-      const btn = document.createElement('button');
-      btn.className = 'habit-btn';
-      btn.textContent = habit;
-      btn.onclick = () => toggleHabit(habit, btn);
-      catDiv.appendChild(btn);
-    });
-
-    section.appendChild(catDiv);
-  });
-
-  function toggleHabit(habit, btnEl) {
-    unlockTeaserAudio();
-    if (state.has(habit)) {
-      state.delete(habit);
-      btnEl.classList.remove('active');
-      playTeaserTick();
-    } else {
-      state.add(habit);
-      btnEl.classList.add('active');
-      playTeaserLand(520);
-    }
-    document.getElementById('selCount').textContent = state.size;
-  }
-</script>
-
-<script>
-  // Supabase (~190 KB) isn't needed to show the page or spin the reels, so
-  // it loads after the first paint instead of blocking it. Anything that
-  // talks to Supabase awaits sbReady first.
+  // ---------- Supabase loads after first paint (not needed to spin) ----------
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const el = document.createElement('script');
@@ -1344,313 +188,159 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       document.body.appendChild(el);
     });
   }
-  let sbReadyPromise = null;
+  let sbPromise = null;
   function sbReady() {
-    if (!sbReadyPromise) {
-      sbReadyPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+    if (!sbPromise) {
+      sbPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
         .then(() => loadScript('config.js'))
-        .catch(() => { sbReadyPromise = null; throw new Error('Could not connect — check your internet and try again.'); });
+        .catch(() => { sbPromise = null; throw new Error('Could not connect — check your internet and try again.'); });
     }
-    return sbReadyPromise;
+    return sbPromise;
   }
   if (document.readyState === 'complete') setTimeout(sbReady, 0);
   else window.addEventListener('load', () => setTimeout(sbReady, 0));
-</script>
 
-<script>
-  // ---------- The real reveal: slot machine ----------
-  let audioCtx = null;
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-  }
+  Sound.setMuted(Sound.muted);
 
-  function playTick() {
-    if (!audioCtx) return;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'square';
-    o.frequency.value = 650 + Math.random() * 250;
-    g.gain.value = 0.1;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
-    o.stop(audioCtx.currentTime + 0.06);
-  }
-
-  function playLand(freq) {
-    if (!audioCtx) return;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.value = freq;
-    g.gain.value = 0.3;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start();
-    o.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.18);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
-    o.stop(audioCtx.currentTime + 0.45);
-  }
-
-  const FREEDOM_ORDER = ['mental', 'physical', 'financial', 'temporal'];
-  const LAND_FREQS = { mental: 440, physical: 494, financial: 554, temporal: 659 };
-
-  let freedomResult = null;
-  let habits = [];
-  let landedCount = 0;
-
-  const REEL_TILE_HEIGHT_REM = 9.6;
-  const REEL_TILES_PER_SPIN = 10;
-
-  function buildReelTile(sym, stage, status) {
-    const sub = status ? `<span class="r-sub ${status === 'clean' ? 'ok' : 'bad'}">${status === 'clean' ? '✓ clean' : '✗ marked'}</span>` : '';
-    return `<div class="reel-tile"><span class="r-emoji">${sym.emoji}</span><span class="r-value r-grow">${stage.emoji}</span><span class="r-label">${stage.name}</span>${sub}</div>`;
-  }
-
-  function buildReels() {
-    const container = document.getElementById('slotMachine');
-    container.innerHTML = '';
-    FREEDOM_ORDER.forEach(key => {
-      const reel = document.createElement('div');
-      reel.className = 'reel';
-      reel.id = 'reel-' + key;
-      reel.style.setProperty('--cat-color', FREEDOM_CATEGORIES[key].color);
-      reel.innerHTML = `<div class="reel-window"><div class="reel-strip" id="reel-strip-${key}">${buildReelTile(FREEDOM_CATEGORIES[key], { emoji: '·', name: FREEDOM_SHORT_LABELS[key] })}</div></div>`;
-      container.appendChild(reel);
-    });
-  }
-
-  function spinReel(key, finalValue, startDelay) {
-    const reelEl = document.getElementById('reel-' + key);
-    const stripEl = document.getElementById('reel-strip-' + key);
-    const spinMs = 1100;
-
-    setTimeout(() => {
-      let html = '';
-      for (let t = 0; t < REEL_TILES_PER_SPIN; t++) {
-        const randomSym = TEASER_SYMBOLS[Math.floor(Math.random() * TEASER_SYMBOLS.length)];
-        html += buildReelTile(randomSym, STAGES[Math.floor(Math.random() * STAGES.length)]);
+  // ---------- Teaser reels: spin forever, gently ----------
+  const teaser = createReelBank(document.getElementById('teaserBank'), { quiet: true });
+  let teaserOn = true;
+  let heroVisible = true;
+  new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; }).observe(document.getElementById('teaserBank'));
+  async function teaserLoop() {
+    let cycle = 0;
+    while (teaserOn) {
+      if (document.hidden || !heroVisible) { await new Promise(r => setTimeout(r, 600)); continue; }
+      cycle++;
+      const bank = document.getElementById('teaserBank');
+      bank.classList.remove('jackpot');
+      const jackpot = cycle % 4 === 0;
+      const res = jackpot ? [4, 4, 4, 4, 4, 4] : REELS.map((r, i) => i === 5 ? 2 : randomIndex());
+      if (!jackpot) {
+        const share = res.slice(0, 5).reduce((s, x) => s + x, 0) / 20;
+        res[5] = Math.min(3, ratingIndexFromShare(share));
       }
-      const f = levels[key];
-      html += buildReelTile(FREEDOM_CATEGORIES[key], stageOf(f.level), f.markedToday ? 'marked' : 'clean');
-      stripEl.innerHTML = html;
-
-      stripEl.style.transition = 'none';
-      stripEl.style.transform = 'translateY(0)';
-      void stripEl.offsetHeight; // force reflow before animating
-
-      requestAnimationFrame(() => {
-        stripEl.style.transition = `transform ${spinMs}ms cubic-bezier(.15,.65,.25,1)`;
-        stripEl.style.transform = `translateY(-${REEL_TILES_PER_SPIN * REEL_TILE_HEIGHT_REM}rem)`;
-      });
-
-      const tickTotal = 14;
-      let tickCount = 0;
-      const tickIv = setInterval(() => {
-        playTick();
-        tickCount++;
-        if (tickCount >= tickTotal) clearInterval(tickIv);
-      }, spinMs / tickTotal);
-
-      setTimeout(() => {
-        reelEl.classList.add('landed', levels[key].markedToday ? 'marked' : 'clean');
-        playLand(LAND_FREQS[key]);
-        landedCount++;
-        if (landedCount === FREEDOM_ORDER.length) onAllReelsLanded();
-      }, spinMs);
-    }, startDelay);
-  }
-
-  // Loads what the reveal needs for a logged-in player: their saved
-  // check-ins (from their game start on) and their restart date.
-  // Guests, or any error → null, and the game starts today.
-  let session = null;
-  async function fetchPlayerData() {
-    try {
-      await sbReady();
-      const { data: sessionData } = await supabaseClient.auth.getSession();
-      session = sessionData.session;
-      if (!session) return null;
-
-      const restart = restartDateOf(session.user);
-      let q = supabaseClient
-        .from('reports')
-        .select('habits, created_at')
-        .eq('user_id', session.user.id)
-        .order('created_at', { ascending: true });
-      if (restart) q = q.gte('created_at', new Date(restart + 'T00:00:00').toISOString());
-      const { data, error } = await q;
-      if (error || !data) return null;
-      return { rows: data, restart };
-    } catch (e) {
-      return null;
+      const texts = jackpot ? [null, null, null, null, null, 'JACKPOT'] : null;
+      await teaser.spinAll(res, texts);
+      if (!teaserOn) break;
+      if (jackpot) bank.classList.add('jackpot');
+      await new Promise(r => setTimeout(r, jackpot ? 2600 : 1700));
     }
   }
+  setTimeout(teaserLoop, 400);
 
-  // { habitName: 'YYYY-MM-DD' } — the most recent day BEFORE today each
-  // habit was marked. Feeds the background number shown on the reels.
-  function lastMarkedMapFrom(rows, todayStr) {
-    const map = {};
-    (rows || []).forEach(row => {
-      const day = localDateStr(new Date(row.created_at));
-      if (day >= todayStr) return;
-      habitNamesFromRow(row).forEach(n => { map[n] = day; });
-    });
-    return map;
+  // ---------- Habit picker ----------
+  const marked = new Set();
+  const list = document.getElementById('habitList');
+  list.innerHTML = FREEDOMS.map(f => `
+    <div class="freedom-group" style="--c:${f.color}">
+      <p class="freedom-title"><span>${f.emoji}</span><span>${f.label}</span></p>
+      ${f.items.map(n => `<button class="habit-btn" style="--c:${f.color}" data-name="${n}"><span>${n}</span><span class="check">✓</span></button>`).join('')}
+    </div>`).join('');
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.habit-btn');
+    if (!b) return;
+    const n = b.dataset.name;
+    if (marked.has(n)) { marked.delete(n); b.classList.remove('active'); }
+    else { marked.add(n); b.classList.add('active'); }
+    document.getElementById('markCount').textContent = marked.size;
+  });
+
+  function spinClean() {
+    marked.clear();
+    list.querySelectorAll('.habit-btn.active').forEach(b => b.classList.remove('active'));
+    document.getElementById('markCount').textContent = 0;
+    startSpin();
   }
 
-  let levels = null;
+  // ---------- Spin ----------
+  let resultBank = null;
+  let today = null;
+  let spinning = false;
 
   async function startSpin() {
-    ensureAudio();
-    const today = localDateStr();
-    habits = Array.from(state).map(name => ({ name, choice: 'quit' }));
-    landedCount = 0;
+    if (spinning) return;
+    spinning = true;
+    teaserOn = false;
+    today = rateDay(marked);
 
-    // Show the machine immediately so the tap feels instant…
-    document.getElementById('heroSection').classList.add('hidden');
-    document.getElementById('pickerIntro').classList.add('hidden');
-    document.getElementById('todayLabel').classList.remove('hidden');
-    document.getElementById('slotMachine').classList.remove('hidden');
+    document.getElementById('hero').classList.add('hidden');
+    document.getElementById('picker').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('afterSpin').classList.add('hidden');
+    document.getElementById('resultBanner').innerHTML = '';
     window.scrollTo(0, 0);
-    buildReels();
+
+    const bankEl = document.getElementById('resultBank');
+    bankEl.classList.remove('jackpot');
+    if (!resultBank) resultBank = createReelBank(bankEl);
 
     if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'freedom_reveal' });
     if (typeof ttq !== 'undefined') ttq.track('ViewContent', { content_id: 'freedom_reveal', content_name: 'freedom_reveal' });
 
-    // …then load the player's history in the background and spin.
-    const player = await fetchPlayerData();
-    const rows = player ? player.rows : [];
-    freedomResult = computeFreedomDays(Array.from(state), lastMarkedMapFrom(rows, today), today);
-
-    const dayMarks = buildDayMarks(rows, player ? player.restart : null, today);
-    dayMarks[today] = new Set(state);
-    const start = gameStartDate(dayMarks, player ? player.restart : null, today);
-    levels = computeLevels(dayMarks, start, today);
-
-    FREEDOM_ORDER.forEach((key, i) => spinReel(key, freedomResult[key].days, i * 280));
+    const results = REELS.map(r => today[r.key].index);
+    const texts = today.total.jackpot ? [null, null, null, null, null, 'JACKPOT'] : null;
+    await resultBank.spinAll(results, texts);
+    spinning = false;
+    showBanner();
+    document.getElementById('afterSpin').classList.remove('hidden');
+    afterSpin();
   }
 
-  function spinClean() {
-    state.clear();
-    document.querySelectorAll('.habit-btn.active').forEach(b => b.classList.remove('active'));
-    startSpin();
-  }
-
-  function renderLevels(loggedIn) {
-    renderLevelCards(document.getElementById('levelGrid'), levels);
-    document.getElementById('levelLadder').innerHTML = levelLadderHtml();
-    const anyUp = FREEDOM_KEYS.some(k => levels[k].level > 0);
-    document.getElementById('levelsSub').textContent = loggedIn
-      ? (anyUp ? 'How your four freedoms are growing.' : 'Your seeds are planted. Leave them tomorrow and they sprout.')
-      : 'Your seeds are planted. Join to keep them — tomorrow they sprout.';
-  }
-
-  function playJackpot() {
-    if (!audioCtx) return;
-    [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => playLand(f), i * 110));
-  }
-
-  function showResultBanner() {
-    const clean = FREEDOM_KEYS.filter(k => !levels[k].markedToday).length;
+  function showBanner() {
     const banner = document.getElementById('resultBanner');
-    if (clean === FREEDOM_KEYS.length) {
-      document.getElementById('slotMachine').classList.add('jackpot');
+    if (today.total.jackpot) {
+      document.getElementById('resultBank').classList.add('jackpot');
       banner.className = 'result-banner jackpot';
-      banner.innerHTML = '<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A free day — all four freedoms stayed clean.</p>';
-      playJackpot();
-    } else {
-      const shrinkWord = clean === 0 ? 'A rough day' : `${clean} of 4 clean today`;
-      banner.className = 'result-banner';
-      banner.innerHTML = `<p class="rb-big">${shrinkWord}</p><p class="rb-small">Marked ones shrink one stage — never back to zero. Tomorrow is a new spin.</p>`;
+      banner.innerHTML = '<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A free day — all five freedoms Excellent.</p>';
+      Sound.jackpot();
+      return;
     }
+    const excellent = FREEDOMS.filter(f => today[f.key].index === 4).length;
+    const word = RATINGS[today.total.index];
+    banner.className = 'result-banner';
+    banner.innerHTML = `<p class="rb-big">Today: ${word}</p><p class="rb-small">${excellent} of 5 freedoms Excellent. Tomorrow is a new spin.</p>`;
   }
 
-  function onAllReelsLanded() {
-    showResultBanner();
-    renderLevels(!!session);
-    document.getElementById('postReveal').classList.remove('hidden');
-    autoSaveIfLoggedIn();
+  function backToPicker() {
+    document.getElementById('result').classList.add('hidden');
+    document.getElementById('picker').classList.remove('hidden');
+    document.getElementById('picker').scrollIntoView();
   }
 
-  // ---------- Saving the check-in (real accounts via Supabase Auth) ----------
-
-  async function saveReportForUser(userId) {
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const startOfTomorrow = new Date(startOfToday);
-    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-
-    const payload = {
-      habits: habits,
-      mental_days: freedomResult.mental.days,
-      physical_days: freedomResult.physical.days,
-      financial_days: freedomResult.financial.days,
-      temporal_days: freedomResult.temporal.days
-    };
-
-    const { data: existing, error: findError } = await supabaseClient
-      .from('reports')
-      .select('id')
-      .eq('user_id', userId)
-      .gte('created_at', startOfToday.toISOString())
-      .lt('created_at', startOfTomorrow.toISOString())
-      .limit(1)
-      .maybeSingle();
-
-    if (findError) return { error: findError };
-
-    if (existing) {
-      return await supabaseClient.from('reports').update(payload).eq('id', existing.id);
-    }
-    return await supabaseClient.from('reports').insert({ user_id: userId, ...payload });
-  }
-
-  async function autoSaveIfLoggedIn() {
+  // ---------- After the spin: save (logged in) or offer to join ----------
+  async function afterSpin() {
     try {
       await sbReady();
       const { data } = await supabaseClient.auth.getSession();
       if (!data.session) return;
+      await showSaved(data.session.user);
+    } catch (e) { /* offline: the join card still works */ }
+  }
 
-      const email = data.session.user.email;
-      const { error } = await saveReportForUser(data.session.user.id);
-      if (error) return;
-
-      document.querySelectorAll('#pitchView, #savedView').forEach(el => el.style.display = 'none');
-      document.getElementById('autoSavedView').classList.remove('hidden');
-      document.getElementById('autoSavedEmail').textContent = email;
-    } catch (e) { /* no session / offline — the join box still works */ }
+  async function showSaved(user) {
+    const { error } = await saveToday(user.id, marked);
+    if (error) throw new Error(error.message);
+    document.getElementById('joinCard').classList.add('hidden');
+    document.getElementById('skippedCard').classList.add('hidden');
+    document.getElementById('savedCard').classList.remove('hidden');
+    document.getElementById('savedEmail').textContent = user.email;
+    setHeaderAuth(true);
+    try {
+      const rows = await fetchReports(user.id);
+      renderDayTable(document.getElementById('myDays'), rows, restartDateOf(user), 14);
+    } catch (e) {
+      document.getElementById('myDays').innerHTML = '<p class="table-empty">Your days could not be loaded right now.</p>';
+    }
   }
 
   function setAuthMsg(text, kind) {
     const el = document.getElementById('authMsg');
     el.textContent = text;
-    el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+    el.className = 'msg' + (kind ? ' ' + kind : '');
   }
 
   let pendingEmail = '';
-
-  // After a successful join / login / reset: save today and show the done state.
-  async function finishAuth(user, email, isNewAccount) {
-    const { error: saveError } = await saveReportForUser(user.id);
-    if (saveError) throw new Error(saveError.message);
-
-    document.getElementById('pitchView').style.display = 'none';
-    document.getElementById('savedView').classList.add('show');
-    document.getElementById('savedEmail').textContent = email;
-
-    // Only brand-new accounts count as a registration — returning players logging in don't.
-    if (isNewAccount) {
-      if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
-      if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
-    }
-    setHeaderAuth(true);
-  }
 
   async function joinOrLogin() {
     const email = document.getElementById('email').value.trim().toLowerCase();
@@ -1661,9 +351,15 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       await sbReady();
       const { user, isNewAccount } = await signInOrSignUp(email, password);
-      await finishAuth(user, email, isNewAccount);
+      if (isNewAccount) {
+        if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
+        if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
+      }
+      setAuthMsg('');
+      await showSaved(user);
     } catch (err) {
       setAuthMsg(err.message, 'error');
+    } finally {
       btn.disabled = false;
     }
   }
@@ -1700,34 +396,28 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       await sbReady();
       const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value);
-      await finishAuth(user, pendingEmail, false);
+      setAuthMsg('');
+      await showSaved(user);
     } catch (err) {
       setAuthMsg(err.message, 'error');
+    } finally {
       btn.disabled = false;
     }
   }
 
-  // Let people press Enter to submit.
   document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') joinOrLogin(); });
   document.getElementById('newPassword').addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(); });
 
   function skipSave() {
-    document.querySelector('.auth-box').innerHTML =
-      '<h2>No problem</h2><p style="margin-bottom:0;">Nothing was saved. Your garden only grows once you join — next time you spin, you start from seeds again.</p>';
+    document.getElementById('joinCard').classList.add('hidden');
+    document.getElementById('skippedCard').classList.remove('hidden');
   }
-</script>
 
-<script>
+  // ---------- Header ----------
   function setHeaderAuth(loggedIn) {
     const btn = document.getElementById('headerAuthBtn');
-    if (!btn) return;
-    if (loggedIn) {
-      btn.textContent = 'Log out';
-      btn.className = 'header-auth-btn logout';
-    } else {
-      btn.textContent = 'Log in';
-      btn.className = 'header-auth-btn';
-    }
+    btn.textContent = loggedIn ? 'Log out' : 'Log in';
+    btn.className = 'header-auth-btn' + (loggedIn ? ' logout' : '');
   }
 
   async function headerAuthAction() {
@@ -1736,20 +426,19 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       await sbReady();
       await supabaseClient.auth.signOut();
       setHeaderAuth(false);
+      location.reload();
     } else {
       window.location.href = 'history.html';
     }
   }
 
-  setHeaderAuth(false);
   (async () => {
     try {
       await sbReady();
       const { data } = await supabaseClient.auth.getSession();
       setHeaderAuth(!!data.session);
-    } catch (e) { /* offline — leave as "Log in" */ }
+    } catch (e) { /* stay on "Log in" */ }
   })();
 </script>
-
 </body>
 </html>

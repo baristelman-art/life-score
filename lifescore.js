@@ -1,406 +1,275 @@
 /*
-  Life Score — the 4 Freedoms
-  Shared by every page so the math never drifts apart.
-
-  There is no numeric "score" anymore. Instead, everything the person
-  marks (things they want to let go of) feeds into one of four
-  freedoms: Mental, Physical, Financial, Time. Each freedom reports how
-  many days stand between the person and being free of it.
+  Life Score — five freedoms, rated for today.
+  Shared by every page: habits, ratings, reels, sound, the day-by-day
+  table and account helpers all live here so the pages never drift apart.
 */
 
-const FREEDOM_CATEGORIES = {
-  mental: {
-    label: 'Mental Freedom',
-    emoji: '🧠',
-    color: '#7DA3D6',
-    items: ['Overthinking & worrying', 'Obsessing over someone', 'Dwelling on the past']
-  },
-  physical: {
-    label: 'Physical Freedom',
-    emoji: '💪',
-    color: '#5FAFA4',
-    items: ['Overeating', 'Junk food & sugary drinks', 'Alcohol, smoking or drugs']
-  },
-  financial: {
-    label: 'Financial Freedom',
-    emoji: '💰',
-    color: '#E8B04B',
-    items: ['Unnecessary spending', 'Gambling or betting', 'Buying on credit']
-  },
-  temporal: {
-    label: 'Time Freedom',
-    emoji: '⏳',
-    color: '#B98AE0',
-    items: ['Procrastinating', 'Doomscrolling & gaming', 'Binge-watching']
-  }
-};
+/* ======================================================================
+   Freedoms and habits
+   ====================================================================== */
 
-// Habit names used before the October 2026 list. Old check-ins are read
-// through this map so everyone's history and garden carry over. Habits
-// that were retired map to null and are simply ignored.
-const LEGACY_HABIT_NAMES = {
-  'Overthinking': 'Overthinking & worrying',
-  'Worrying About the Future': 'Overthinking & worrying',
-  'Obsessing Over Others': 'Obsessing over someone',
-  'Dwelling on the Past': 'Dwelling on the past',
-  'Negative Feelings': null,
-  'Pornography': null,
-  'Watching porn': null,
-  'Unhealthy Eating & Drinking': 'Junk food & sugary drinks',
-  'Alcohol, Smoking & Drugs': 'Alcohol, smoking or drugs',
-  'Attachment to Possessions': null,
-  'Gambling': 'Gambling or betting',
-  'Unnecessary Spending': 'Unnecessary spending',
-  'Impulsive Behavior': null,
-  'Laziness & Procrastination': 'Procrastinating',
-  'Social Media & Gaming Addiction': 'Doomscrolling & gaming'
-};
+const FREEDOMS = [
+  { key: 'mental',    short: 'Mental',    label: 'Be Mentally Free',    emoji: '🧠', color: '#3FA9FF',
+    items: ['Overthinking about others', 'Overvaluing material things', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
+  { key: 'financial', short: 'Financial', label: 'Be Financially Free', emoji: '💰', color: '#FFD23F',
+    items: ['Lack of focus at work', 'Neglecting self-development', 'Unnecessary spending', 'Gambling'] },
+  { key: 'physical',  short: 'Physical',  label: 'Be Physically Free',  emoji: '💪', color: '#39FF88',
+    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Smoking, alcohol, or drugs', 'Poor posture'] },
+  { key: 'time',      short: 'Time',      label: 'Be Time-Free',        emoji: '⏳', color: '#B45CFF',
+    items: ['Mindless living', 'Procrastination', 'Excessive gaming', 'Wasting time on TV and the internet'] },
+  { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#FF4FD8',
+    items: ['Prejudice', 'Gossiping', 'Lack of boundaries', 'Talking too much', 'Inability to say no'] }
+];
 
-// Current name for any saved habit name (null if the habit was retired).
-function normalizeHabitName(name) {
-  return Object.prototype.hasOwnProperty.call(LEGACY_HABIT_NAMES, name) ? LEGACY_HABIT_NAMES[name] : name;
+// The sixth reel: all five together.
+const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐', color: '#22F0E6' };
+const REELS = [...FREEDOMS, TOTAL_REEL];
+const ALL_HABITS = FREEDOMS.flatMap(f => f.items);
+
+/* ======================================================================
+   Ratings — today only
+   ----------------------------------------------------------------------
+   Each freedom is rated by the share of its habits that stayed clean
+   today, so a 3-habit freedom and a 5-habit freedom are judged fairly:
+     all clean → Excellent · 75%+ → Good · 50%+ → Fair
+     some clean → Weak · none clean → Poor
+   The Total reel averages the five shares the same way. All five
+   Excellent is a JACKPOT.
+   ====================================================================== */
+
+const RATINGS = ['Poor', 'Weak', 'Fair', 'Good', 'Excellent'];
+
+function ratingIndexFromShare(share) {
+  if (share >= 1) return 4;
+  if (share >= 0.75) return 3;
+  if (share >= 0.5) return 2;
+  if (share > 0) return 1;
+  return 0;
 }
 
-// Current habit names from one saved check-in row.
-function habitNamesFromRow(row) {
-  const out = new Set();
-  (row && row.habits || []).forEach(h => {
-    const n = normalizeHabitName(h && h.name);
-    if (n) out.add(n);
+// markedNames: iterable of habit names marked today.
+function rateDay(markedNames) {
+  const marked = new Set(markedNames || []);
+  const out = {};
+  let shareSum = 0;
+  FREEDOMS.forEach(f => {
+    const markedCount = f.items.filter(n => marked.has(n)).length;
+    const share = (f.items.length - markedCount) / f.items.length;
+    shareSum += share;
+    out[f.key] = { marked: markedCount, total: f.items.length, share, index: ratingIndexFromShare(share) };
   });
-  return [...out];
-}
-
-// Each individual habit has its own independent 21-day quitting streak —
-// this is the only "days" number the app tracks per habit. A freedom
-// category (Mental, Physical, ...) isn't free until every one of its
-// habits has gone 21 clean days, so the category's displayed number is
-// simply whichever of its habits still has the most days left to go.
-const HABIT_STREAK_DAYS = 21;
-
-// Highest a category's total can ever read (every one of its habits
-// freshly marked), and the same summed across all four categories —
-// used to scale charts and colors correctly since Mental (6 habits) can
-// run much higher than Physical/Financial/Time (3 habits each).
-const CATEGORY_MAX_DAYS = {};
-Object.entries(FREEDOM_CATEGORIES).forEach(([key, cat]) => {
-  CATEGORY_MAX_DAYS[key] = cat.items.length * HABIT_STREAK_DAYS;
-});
-const TOTAL_MAX_DAYS = Object.values(CATEGORY_MAX_DAYS).reduce((a, b) => a + b, 0);
-
-// Calendar-day difference between two 'YYYY-MM-DD' strings (b − a), so a
-// gap of several days without checking in still counts every day that
-// passed, not just the days someone actually logged in.
-function daysBetween(fromDateStr, toDateStr) {
-  const a = new Date(fromDateStr + 'T00:00:00');
-  const b = new Date(toDateStr + 'T00:00:00');
-  return Math.round((b - a) / 86400000);
-}
-
-/*
-  selectedNames: array of habit-name strings the person marked TODAY.
-  lastMarkedMap: optional { habitName: 'YYYY-MM-DD', ... } — the most
-    recent PRIOR date (before today) each habit was last marked, built
-    from the person's full check-in history. Omit (or pass {}/null) for
-    guests or anyone with no history — every habit is then treated as
-    never marked before today.
-  todayDateStr: today's date as 'YYYY-MM-DD' (local time).
-
-  A habit marked today resets straight to 21. A habit not marked today
-  keeps counting down from whenever it was last marked — one day lost
-  for every calendar day that's passed, whether or not the person
-  checked in on each of those days. A habit that's never been marked
-  at all (ever) is already free: 0.
-
-  Returns: {
-    mental:   { label, emoji, color, marked, total, days },
-    physical: { ... },
-    financial:{ ... },
-    temporal: { ... }
-  }
-*/
-function computeFreedomDays(selectedNames, lastMarkedMap, todayDateStr) {
-  const selectedSet = new Set(selectedNames);
-  const lastMarked = { ...(lastMarkedMap || {}) };
-  const today = todayDateStr || new Date().toLocaleDateString('en-CA');
-
-  // Marking a habit today resets its clock, regardless of any past history.
-  selectedSet.forEach(name => { lastMarked[name] = today; });
-
-  const result = {};
-
-  Object.entries(FREEDOM_CATEGORIES).forEach(([key, cat]) => {
-    const marked = cat.items.filter(item => selectedSet.has(item)).length;
-    const total = cat.items.length;
-
-    const habitDays = cat.items.map(item => {
-      const lastDate = lastMarked[item];
-      if (!lastDate) return 0; // never marked at all — already free
-      const daysSince = daysBetween(lastDate, today);
-      return Math.max(0, HABIT_STREAK_DAYS - daysSince);
-    });
-
-    // The category's total is the sum of every one of its habits' own
-    // running scores — mark 2 of 6 Mental habits for the first time and
-    // Mental reads 42 (2 × 21); each habit then decays on its own and
-    // refills to 21 the moment it's marked again (new or repeat, same rule).
-    const days = habitDays.reduce((sum, d) => sum + d, 0);
-
-    result[key] = { label: cat.label, emoji: cat.emoji, color: cat.color, marked, total, days };
-  });
-
-  return result;
-}
-
-// Sum of all four freedoms' days — a single "total distance to full
-// freedom" number, used only for the history trend chart. Lower is
-// better (0 means every freedom is already won).
-function totalFreedomDays(freedomResult) {
-  return Object.values(freedomResult).reduce((sum, f) => sum + f.days, 0);
-}
-
-// A blue (low/good) → red (high/bad) color scale for any "days" value,
-// used to color chart bars and numbers so bigger distances visibly feel
-// more urgent. value/max both in days; result is an hsl() string.
-function freedomColorScale(value, max) {
-  const t = Math.max(0, Math.min(1, value / max));
-  const hue = Math.round(210 - t * 210); // 210 = blue, 0 = red
-  return `hsl(${hue}, 75%, 58%)`;
+  const allExcellent = FREEDOMS.every(f => out[f.key].index === 4);
+  const avg = shareSum / FREEDOMS.length;
+  out.total = { share: avg, index: allExcellent ? 4 : Math.min(3, ratingIndexFromShare(avg)), jackpot: allExcellent };
+  return out;
 }
 
 /* ======================================================================
-   The level game
-   ----------------------------------------------------------------------
-   Each freedom (Mental, Physical, Financial, Time) climbs its own ladder,
-   all four in parallel. A freedom moves up as its clean streak grows:
-
-     Level 1 = 1 clean day   Level 2 = 3   Level 3 = 7
-     Level 4 = 13            Level 5 = 21
-
-   A "clean day" is any calendar day on which none of that freedom's
-   habits were marked — days the person didn't check in at all count as
-   clean too. Marking one of its habits again drops that freedom ONE
-   level, and its streak picks up from the start of the level it fell to
-   (fall from Level 3 to Level 2 and you're back at 3 clean days, needing
-   4 more to reach Level 3 again).
-
-   The game starts on the person's first check-in (or on the day they
-   pressed "Restart game"). That first day itself is day 0 for everyone.
+   Dates and saved check-ins
    ====================================================================== */
-
-const LEVEL_THRESHOLDS = [1, 3, 7, 13, 21];
-const MAX_LEVEL = LEVEL_THRESHOLDS.length;
-const FREEDOM_KEYS = ['mental', 'physical', 'financial', 'temporal'];
-const FREEDOM_SHORT_LABELS = { mental: 'Mental', physical: 'Physical', financial: 'Financial', temporal: 'Time' };
-
-// habit name → freedom key
-const HABIT_TO_FREEDOM = {};
-Object.entries(FREEDOM_CATEGORIES).forEach(([key, cat]) => {
-  cat.items.forEach(name => { HABIT_TO_FREEDOM[name] = key; });
-});
 
 function localDateStr(d) {
   return (d || new Date()).toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 }
 
-function addDays(dateStr, n) {
-  const d = new Date(dateStr + 'T12:00:00'); // noon avoids DST edge cases
-  d.setDate(d.getDate() + n);
-  return localDateStr(d);
+function habitNamesFromRow(row) {
+  const valid = new Set(ALL_HABITS);
+  return [...new Set((row && row.habits || []).map(h => h && h.name).filter(n => valid.has(n)))];
 }
 
-/*
-  Turns saved report rows into { 'YYYY-MM-DD': Set(habitNames) }.
-  rows: [{ created_at, habits: [{ name }] }]
-  sinceDateStr (optional): ignore anything before this date (game restart).
-  skipDateStr (optional): ignore rows on this date (used for "today", which
-    is replaced by what the person is marking right now).
-*/
-function buildDayMarks(rows, sinceDateStr, skipDateStr) {
-  const marks = {};
-  (rows || []).forEach(row => {
-    const day = localDateStr(new Date(row.created_at));
+// One row per calendar day (latest wins), oldest first; optionally only from sinceDateStr on.
+function rowsByDay(rows, sinceDateStr) {
+  const byDay = new Map();
+  (rows || []).forEach(r => {
+    const day = localDateStr(new Date(r.created_at));
     if (sinceDateStr && day < sinceDateStr) return;
-    if (skipDateStr && day === skipDateStr) return;
-    if (!marks[day]) marks[day] = new Set();
-    habitNamesFromRow(row).forEach(n => marks[day].add(n));
+    const prev = byDay.get(day);
+    if (!prev || new Date(r.created_at) > new Date(prev.created_at)) byDay.set(day, r);
   });
-  return marks;
+  return [...byDay.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([day, row]) => ({ day, row }));
 }
 
-// Earliest day the game counts from.
-function gameStartDate(dayMarks, restartDateStr, todayStr) {
-  const days = Object.keys(dayMarks).sort();
-  let start = days.length ? days[0] : todayStr;
-  if (restartDateStr && restartDateStr > start) start = restartDateStr;
-  if (start > todayStr) start = todayStr;
-  return start;
+// Date the person last pressed "Start fresh", if ever.
+function restartDateOf(user) {
+  return (user && user.user_metadata && user.user_metadata.game_start) || null;
 }
 
-/*
-  dayMarks: { 'YYYY-MM-DD': Set(habitNames) } — include today's marks.
-  startDateStr / todayStr: 'YYYY-MM-DD'.
+/* ======================================================================
+   Day-by-day table (shared by the home page and My days)
+   ====================================================================== */
 
-  Returns { mental: {...}, physical: {...}, financial: {...}, temporal: {...} }
-  each with:
-    level        0–5
-    cleanDays    current streak used for the ladder
-    nextAt       clean days needed for the next level (null at Level 5)
-    toNext       days still to go for the next level (null at Level 5)
-    markedToday  true if one of its habits is marked today
-    levelBefore  level at the end of yesterday (to spot drops / level-ups)
-*/
-function computeLevels(dayMarks, startDateStr, todayStr) {
-  const today = todayStr || localDateStr();
-  const start = startDateStr && startDateStr <= today ? startDateStr : today;
-  const result = {};
+function renderDayTable(containerEl, rows, sinceDateStr, maxDays) {
+  const days = rowsByDay(rows, sinceDateStr).slice(-(maxDays || 14));
+  if (!days.length) {
+    containerEl.innerHTML = '<p class="table-empty">No days saved yet. Spin your reels and your days will show up here.</p>';
+    return;
+  }
+  const label = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const marks = days.map(d => new Set(habitNamesFromRow(d.row)));
+  const rated = marks.map(m => rateDay(m));
 
-  FREEDOM_KEYS.forEach(key => {
-    let level = 0;
-    let clean = 0;
-    let levelBefore = 0;
+  let head = '<tr><th class="dt-corner"></th>' + days.map(d => `<th>${label(d.day)}</th>`).join('') + '</tr>';
+  let body = '<tr class="dt-total"><td class="dt-name">⭐ Total</td>' + rated.map(r =>
+    `<td><span class="dt-chip r${r.total.index}">${r.total.jackpot ? '🎰' : RATINGS[r.total.index]}</span></td>`).join('') + '</tr>';
 
-    const markedOn = day => {
-      const set = dayMarks[day];
-      if (!set) return false;
-      for (const name of set) if (HABIT_TO_FREEDOM[name] === key) return true;
-      return false;
-    };
-
-    for (let day = start; day <= today; day = addDays(day, 1)) {
-      if (day === today) levelBefore = level;
-      if (day === start) continue; // first day of the game is day 0
-      if (markedOn(day)) {
-        level = Math.max(0, level - 1);
-        clean = level > 0 ? LEVEL_THRESHOLDS[level - 1] : 0;
-      } else {
-        clean += 1;
-        while (level < MAX_LEVEL && clean >= LEVEL_THRESHOLDS[level]) level += 1;
-      }
-    }
-
-    const nextAt = level < MAX_LEVEL ? LEVEL_THRESHOLDS[level] : null;
-    result[key] = {
-      key,
-      label: FREEDOM_SHORT_LABELS[key],
-      emoji: FREEDOM_CATEGORIES[key].emoji,
-      color: FREEDOM_CATEGORIES[key].color,
-      level,
-      cleanDays: clean,
-      nextAt,
-      toNext: nextAt === null ? null : nextAt - clean,
-      markedToday: markedOn(today),
-      levelBefore
-    };
+  FREEDOMS.forEach(f => {
+    body += `<tr class="dt-cat" style="--c:${f.color}"><td class="dt-name">${f.emoji} ${f.label}</td>` +
+      rated.map(r => `<td><span class="dt-chip r${r[f.key].index}">${RATINGS[r[f.key].index]}</span></td>`).join('') + '</tr>';
+    f.items.forEach(name => {
+      body += `<tr><td class="dt-name dt-habit">${name}</td>` + marks.map(m =>
+        `<td><span class="dt-dot ${m.has(name) ? 'bad' : 'ok'}" title="${m.has(name) ? 'marked' : 'clean'}"></span></td>`).join('') + '</tr>';
+    });
   });
 
-  return result;
+  containerEl.innerHTML = `<div class="dt-wrap"><table class="day-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  const wrap = containerEl.querySelector('.dt-wrap');
+  wrap.scrollLeft = wrap.scrollWidth; // newest day in view
 }
 
-// Each level is a growth stage — a freedom grows like a tree while it's
-// left unmarked, and shrinks back one stage when it's marked again.
-const STAGES = [
-  { emoji: '🌰', name: 'Seed' },        // Level 0 — planted, game started
-  { emoji: '🌱', name: 'Sprout' },      // Level 1 — 1 clean day
-  { emoji: '🌿', name: 'Sapling' },     // Level 2 — 3 clean days
-  { emoji: '🪴', name: 'Young tree' },  // Level 3 — 7 clean days
-  { emoji: '🌳', name: 'Tree' },        // Level 4 — 13 clean days
-  { emoji: '🌲', name: 'Forest' }       // Level 5 — 21 clean days
-];
+/* ======================================================================
+   Sound — tiny Web Audio synth, with a remembered mute switch.
+   Browsers only allow sound after the first tap/keypress on the page.
+   ====================================================================== */
 
-const GROW_RULE = "Don't mark it tomorrow, it grows. Mark it, it shrinks.";
+const Sound = (() => {
+  let ctx = null;
+  let muted = false;
+  try { muted = localStorage.getItem('ls-muted') === '1'; } catch (e) {}
 
-function stageOf(level) { return STAGES[Math.max(0, Math.min(MAX_LEVEL, level))]; }
+  function unlock() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    } catch (e) { ctx = null; }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
+    window.addEventListener(ev, unlock, { passive: true, capture: true }));
 
-// One short status line for a freedom's card.
-function levelStatusText(f) {
-  const next = f.level < MAX_LEVEL ? stageOf(f.level + 1).name.toLowerCase() : null;
-  if (f.level === MAX_LEVEL) return f.markedToday ? 'Marked today' : 'Fully grown 🎉';
-  if (f.markedToday && f.level < f.levelBefore) return `Marked today · shrank to ${stageOf(f.level).name.toLowerCase()}`;
-  if (f.markedToday) return `Marked today · leave it tomorrow to ${f.level === 0 ? 'sprout' : 'grow'}`;
-  if (f.cleanDays === 0) return 'Planted · sprouts tomorrow';
-  if (f.level > f.levelBefore) return `Grew today! ${f.toNext} more ${f.toNext === 1 ? 'day' : 'days'} to ${next}`;
-  return `${f.toNext} more ${f.toNext === 1 ? 'day' : 'days'} to ${next}`;
-}
+  function blip(freq, dur, vol, type) {
+    if (muted || !ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
 
-// Progress (0–1) through the current stage toward the next one.
-function levelProgress(f) {
-  if (f.level === MAX_LEVEL) return 1;
-  const from = f.level > 0 ? LEVEL_THRESHOLDS[f.level - 1] : 0;
-  const to = LEVEL_THRESHOLDS[f.level];
-  return Math.max(0, Math.min(1, (f.cleanDays - from) / (to - from)));
-}
-
-// Renders the four growth cards into a container element.
-function renderLevelCards(containerEl, levels) {
-  containerEl.innerHTML = FREEDOM_KEYS.map(key => {
-    const f = levels[key];
-    const st = stageOf(f.level);
-    const pct = Math.round(levelProgress(f) * 100);
-    const tag = f.level > f.levelBefore ? '<span class="lv-tag up">▲ grew</span>'
-              : f.level < f.levelBefore ? '<span class="lv-tag down">▼ shrank</span>' : '';
-    return `
-      <div class="lv-card${f.markedToday ? ' marked' : ''}" style="--cat-color:${f.color}">
-        <div class="lv-top"><span class="lv-emoji">${f.emoji}</span><span class="lv-name">${f.label}</span>${tag}</div>
-        <div class="lv-stage"><span class="lv-plant">${st.emoji}</span><span class="lv-stage-name">${st.name}</span></div>
-        <div class="lv-bar"><span style="width:${pct}%"></span></div>
-        <p class="lv-status">${levelStatusText(f)}</p>
-      </div>`;
-  }).join('');
-}
-
-// Shared styles for the growth cards (injected once by whichever page uses them).
-(function injectLevelStyles() {
-  if (typeof document === 'undefined' || document.getElementById('lv-styles')) return;
-  const css = `
-  .lv-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem; }
-  .lv-card { --cat-color: var(--teal); background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:0.9rem 0.9rem 0.8rem; text-align:left; }
-  .lv-card.marked { border-color:#D9534F55; }
-  .lv-top { display:flex; align-items:center; gap:0.4rem; margin-bottom:0.5rem; }
-  .lv-emoji { font-size:1rem; line-height:1; }
-  .lv-name { font-size:0.7rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--cat-color); }
-  .lv-tag { margin-left:auto; font-family:'Space Mono',monospace; font-size:0.62rem; padding:0.1rem 0.4rem; border-radius:999px; white-space:nowrap; }
-  .lv-tag.up { color:#4CAF7D; background:#4CAF7D22; }
-  .lv-tag.down { color:#D9534F; background:#D9534F22; }
-  .lv-stage { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.6rem; }
-  .lv-plant { font-size:2rem; line-height:1; }
-  .lv-stage-name { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--text); }
-  .lv-bar { height:4px; border-radius:2px; background:var(--line); overflow:hidden; margin-bottom:0.55rem; }
-  .lv-bar span { display:block; height:100%; background:var(--cat-color); }
-  .lv-status { font-size:0.76rem; color:var(--text-mute); line-height:1.35; margin:0; }
-  .grow-rule { font-size:0.9rem; color:var(--text); margin-top:0.9rem; text-align:center; }
-  .grow-more { margin-top:0.6rem; text-align:center; }
-  .grow-more summary { cursor:pointer; font-size:0.8rem; color:var(--text-mute); list-style:none; display:inline-block; }
-  .grow-more summary::-webkit-details-marker { display:none; }
-  .grow-more summary:hover { color:var(--teal); }
-  .grow-ladder { display:flex; justify-content:center; flex-wrap:wrap; gap:0.3rem; margin-top:0.7rem; }
-  .grow-step { font-size:0.72rem; color:var(--text-mute); border:1px solid var(--line); border-radius:999px; padding:0.25rem 0.55rem; white-space:nowrap; }
-  .grow-step b { color:var(--text); font-weight:600; }
-  .grow-note { font-size:0.78rem; color:var(--text-mute); margin-top:0.6rem; line-height:1.5; }`;
-  const el = document.createElement('style');
-  el.id = 'lv-styles';
-  el.textContent = css;
-  (document.head || document.documentElement).appendChild(el);
+  return {
+    tick(quiet) { blip(1400 + Math.random() * 300, 0.025, quiet ? 0.012 : 0.03, 'square'); },
+    land(i, quiet) { blip([392, 440, 494, 523, 587, 659][i % 6], 0.12, quiet ? 0.03 : 0.08, 'triangle'); },
+    jackpot() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => blip(f, 0.18, 0.09, 'triangle'), i * 110)); },
+    get muted() { return muted; },
+    setMuted(v) {
+      muted = !!v;
+      try { localStorage.setItem('ls-muted', muted ? '1' : '0'); } catch (e) {}
+      document.querySelectorAll('.sound-btn').forEach(b => {
+        b.textContent = muted ? '🔇' : '🔊';
+        b.setAttribute('aria-label', muted ? 'Sound off — tap to turn on' : 'Sound on — tap to mute');
+        b.classList.toggle('off', muted);
+      });
+    },
+    toggle() { unlock(); this.setMuted(!muted); }
+  };
 })();
 
-// The one-line rule plus a tap-to-open "how fast" ladder.
-function levelLadderHtml() {
-  const steps = STAGES.slice(1).map((st, i) =>
-    `<span class="grow-step">${st.emoji} ${st.name} <b>${LEVEL_THRESHOLDS[i]}d</b></span>`).join('');
-  return `
-    <p class="grow-rule">${GROW_RULE}</p>
-    <details class="grow-more">
-      <summary>How fast do they grow? ⓘ</summary>
-      <div class="grow-ladder">${steps}</div>
-      <p class="grow-note">Clean days in a row. Days you don't visit count as clean. A slip only shrinks it one stage — never back to zero.</p>
-    </details>`;
+/* ======================================================================
+   Reels — six tall 1:3 slot reels in two rows of three.
+   Each reel shows three symbols: above, the result (centre), below.
+   ====================================================================== */
+
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tileHtml(reel, ratingIndex, text) {
+  const word = text || RATINGS[ratingIndex];
+  const dots = [0, 1, 2, 3, 4].map(i => `<i class="${i <= ratingIndex ? 'on' : ''}"></i>`).join('');
+  return `<div class="tile r${ratingIndex}"><span class="t-word">${word}</span><span class="t-dots">${dots}</span></div>`;
 }
 
-/* ---------- Accounts: email + password, with an email code if forgotten ----------
-   Joining and logging in use the same form. If the email + password match
-   an account, they're logged in; if the email is new, an account is
-   created. Forgot the password? We email a 6-digit code, they type it in
-   with a new password, and they're back in. */
+function randomIndex() { return Math.floor(Math.random() * RATINGS.length); }
+
+// Builds the 6 reels into a container. Returns an object to spin them.
+function createReelBank(containerEl, opts) {
+  const quiet = !!(opts && opts.quiet);
+  containerEl.classList.add('reel-bank');
+  containerEl.innerHTML = REELS.map(r => `
+    <div class="reel" data-key="${r.key}" style="--c:${r.color}">
+      <div class="reel-head"><span class="reel-emoji">${r.emoji}</span><span class="reel-name">${r.short}</span></div>
+      <div class="reel-window">
+        <div class="reel-strip"></div>
+        <div class="reel-shade"></div>
+        <div class="reel-payline"></div>
+      </div>
+    </div>`).join('');
+
+  const reels = REELS.map(r => ({ def: r, el: containerEl.querySelector(`.reel[data-key="${r.key}"]`) }));
+  reels.forEach(({ def, el }) => setStatic(el, def, randomIndex()));
+
+  function setStatic(el, def, idx, text) {
+    const strip = el.querySelector('.reel-strip');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    strip.innerHTML = tileHtml(def, randomIndex()) + tileHtml(def, idx, text) + tileHtml(def, randomIndex());
+  }
+
+  // Spins one reel and lands on idx. Resolves when it stops.
+  function spinOne(i, idx, delay, text) {
+    const { def, el } = reels[i];
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const strip = el.querySelector('.reel-strip');
+        const n = REDUCED_MOTION ? 3 : 14 + i * 2;
+        let html = '';
+        // Final three (above / result / below) go at the top; the reel scrolls down onto them.
+        html += tileHtml(def, randomIndex()) + tileHtml(def, idx, text) + tileHtml(def, randomIndex());
+        for (let k = 0; k < n; k++) html += tileHtml(def, randomIndex());
+        strip.innerHTML = html;
+        const tileH = el.querySelector('.tile').offsetHeight;
+        strip.style.transition = 'none';
+        strip.style.transform = `translateY(${-n * tileH}px)`;
+        el.classList.remove('landed', 'win');
+        el.classList.add('spinning');
+        strip.offsetHeight; // reflow
+        const dur = REDUCED_MOTION ? 300 : 1100 + i * 180;
+        strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.18,1.06)`;
+        strip.style.transform = 'translateY(0)';
+
+        let ticking = true;
+        const tickLoop = () => { if (!ticking) return; Sound.tick(quiet); setTimeout(tickLoop, 70); };
+        tickLoop();
+
+        setTimeout(() => {
+          ticking = false;
+          el.classList.remove('spinning');
+          // Keep only the three visible tiles once the reel stops.
+          while (strip.children.length > 3) strip.removeChild(strip.lastChild);
+          strip.style.transition = 'none';
+          el.classList.add('landed');
+          if (idx === 4) el.classList.add('win');
+          Sound.land(i, quiet);
+          resolve();
+        }, dur);
+      }, delay || 0);
+    });
+  }
+
+  return {
+    // results: array of 6 rating indexes; texts: optional override words per reel.
+    spinAll(results, texts) {
+      return Promise.all(reels.map((_, i) => spinOne(i, results[i], i * 140, texts && texts[i])));
+    },
+    reels
+  };
+}
+
+/* ======================================================================
+   Account helpers — email + password, 6-digit email code if forgotten
+   ====================================================================== */
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
@@ -427,7 +296,6 @@ async function signInOrSignUp(email, password) {
   return { user: signUpData.user, isNewAccount: true };
 }
 
-// Step 1 of "Forgot password?": email a 6-digit code to an existing account.
 async function sendResetCode(email) {
   if (!isValidEmail(email)) throw new Error('Enter your email above first.');
   const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
@@ -441,7 +309,6 @@ async function sendResetCode(email) {
   }
 }
 
-// Step 2: check the code, set the new password. Returns the user.
 async function resetWithCode(email, code, newPassword) {
   const token = String(code || '').replace(/\D/g, '');
   if (token.length < 6) throw new Error('Enter the 6-digit code from the email.');
@@ -453,7 +320,52 @@ async function resetWithCode(email, code, newPassword) {
   return (upd && upd.user) || data.user;
 }
 
-// Date the person last pressed "Restart game", if ever.
-function restartDateOf(user) {
-  return (user && user.user_metadata && user.user_metadata.game_start) || null;
+// Saves today's marks (one row per day; a second spin the same day replaces the first).
+async function saveToday(userId, markedNames) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(start); end.setDate(end.getDate() + 1);
+  const r = rateDay(markedNames);
+  const payload = {
+    habits: [...markedNames].map(name => ({ name, choice: 'quit' })),
+    // Older columns kept filled so the table stays valid: number marked per freedom.
+    mental_days: r.mental.marked,
+    physical_days: r.physical.marked,
+    financial_days: r.financial.marked,
+    temporal_days: r.time.marked
+  };
+  const { data: existing, error: findError } = await supabaseClient
+    .from('reports').select('id').eq('user_id', userId)
+    .gte('created_at', start.toISOString()).lt('created_at', end.toISOString())
+    .limit(1).maybeSingle();
+  if (findError) return { error: findError };
+  if (existing) return await supabaseClient.from('reports').update(payload).eq('id', existing.id);
+  return await supabaseClient.from('reports').insert({ user_id: userId, ...payload });
 }
+
+async function fetchReports(userId) {
+  const { data, error } = await supabaseClient
+    .from('reports').select('habits, created_at').eq('user_id', userId)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error('Could not load your days: ' + error.message);
+  return data || [];
+}
+
+/* ======================================================================
+   Background depth — the wheat pattern drifts gently as you scroll.
+   ====================================================================== */
+
+(function wheatParallax() {
+  if (REDUCED_MOTION) return;
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const y = window.scrollY;
+      document.documentElement.style.setProperty('--wheat-y', (-y * 0.12).toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--wheat-y2', (-y * 0.22).toFixed(1) + 'px');
+    });
+  }, { passive: true });
+})();

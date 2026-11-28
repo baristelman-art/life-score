@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<title>My days — Life Score</title>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#FFFFFF">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My garden — Life Score</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=optional" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=optional"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=optional"></noscript>
+<link rel="stylesheet" href="styles.css">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -36,449 +37,6 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 }(window, document, 'ttq');
 </script>
 <!-- TikTok Pixel Code End -->
-<style>
-  :root {
-    --ink: #0E1A1C;
-    --surface: #16292B;
-    --surface-2: #1C3134;
-    --line: #ffffff14;
-    --teal: #5FAFA4;
-    --teal-dim: #5FAFA433;
-    --rust: #C98368;
-    --text: #EEF3F1;
-    --text-mute: #93A6A2;
-    --page: #FFFFFF;
-    --page-text: #0E1A1C;
-    --page-mute: #5B6865;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-font-smoothing: antialiased; }
-
-  body {
-    background: var(--ink);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    line-height: 1.5;
-    position: relative;
-  }
-
-  .hidden { display: none !important; }
-
-  header { padding: 1.1rem 1.5rem; }
-  .header-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
-
-  .header-auth-btn {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 0.85rem;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--text-mute);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .header-auth-btn:hover { border-color: var(--teal); color: var(--teal); }
-  .header-auth-btn.logout { border-color: var(--rust); color: var(--rust); }
-  .header-auth-btn.logout:hover { background: #C9836822; }
-  .brand { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.05rem; text-decoration: none; color: var(--text); }
-
-  .wrap { max-width: 640px; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
-
-  h1 {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: clamp(1.6rem, 4vw, 2.1rem);
-    margin-bottom: 0.5rem;
-  }
-
-  .how-it-works {
-    font-size: 0.88rem;
-    color: var(--text-mute);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0.9rem 1.1rem;
-    margin-bottom: 1.5rem;
-    max-width: 62ch;
-  }
-
-  .how-it-works b { color: var(--text); }
-
-  .sub { color: var(--text-mute); margin-bottom: 2.5rem; }
-  .sub .nickname { color: var(--text); font-weight: 600; }
-
-  /* ---------- Login form ---------- */
-
-  .login-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 2rem;
-  }
-
-  .login-box p { color: var(--text-mute); margin-bottom: 1.5rem; }
-
-  .login-form { display: flex; flex-direction: column; gap: 0.75rem; }
-
-  .login-form input {
-    background: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    padding: 0.85rem 1.1rem;
-  }
-
-  .btn {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.85rem 1.5rem;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    background: var(--teal);
-    color: #082220;
-    align-self: flex-start;
-    transition: transform 0.2s ease;
-  }
-
-  .btn:hover { transform: translateY(-1px); }
-
-  .auth-msg { font-size: 0.85rem; color: var(--rust); }
-  .auth-msg.success { color: var(--teal); }
-
-  .link-btn {
-    background: none;
-    border: none;
-    color: var(--text-mute);
-    font-size: 0.85rem;
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 0.4rem 0;
-    align-self: flex-start;
-  }
-
-  .link-btn:hover { color: var(--teal); }
-
-  /* ---------- Report list ---------- */
-
-  .report-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .report-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-  }
-
-  .report-date { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--text-mute); }
-
-  .report-nums { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 0.75rem; }
-
-  .report-nums .num { font-family: 'Space Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--teal); }
-  .report-nums .lbl { font-size: 0.72rem; color: var(--text-mute); }
-
-  .report-bottleneck { font-size: 0.9rem; color: var(--text-mute); }
-  .report-bottleneck b { color: var(--text); font-weight: 500; }
-
-  .trend-box {
-    background: linear-gradient(160deg, var(--surface), var(--surface-2));
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 1.75rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 0 40px -20px var(--teal-dim, rgba(95,175,164,0.4));
-  }
-
-  .trend-headline {
-    font-family: 'Fraunces', serif;
-    font-weight: 600;
-    font-size: 1.3rem;
-    margin-bottom: 0.5rem;
-    color: var(--teal);
-    text-shadow: 0 0 18px rgba(95,175,164,0.35);
-  }
-
-  .trend-sub { color: var(--text-mute); font-size: 0.9rem; margin-bottom: 1.5rem; }
-
-  .trend-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-  }
-
-  .trend-chip {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text);
-    background: color-mix(in srgb, var(--chip-color, var(--teal)) 16%, var(--ink));
-    border: 1.5px solid var(--chip-color, var(--teal));
-    border-radius: 999px;
-    padding: 0.45rem 0.9rem;
-    box-shadow: 0 0 16px -6px var(--chip-color, var(--teal));
-  }
-
-  .trend-chip b { font-family: 'Space Mono', monospace; font-weight: 700; }
-
-  .habit-matrix-wrap { overflow-x: auto; }
-
-  .habit-matrix {
-    border-collapse: collapse;
-    width: 100%;
-    min-width: 480px;
-  }
-
-  .habit-matrix th {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--text-mute);
-    text-align: center;
-    padding: 0.4rem 0.3rem;
-    white-space: nowrap;
-  }
-
-  .matrix-cat-row td {
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: var(--cat-color);
-    background: color-mix(in srgb, var(--cat-color) 14%, var(--surface));
-    padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-  }
-
-  .matrix-habit-name {
-    font-size: 0.82rem;
-    color: var(--text);
-    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
-    white-space: nowrap;
-  }
-
-  .habit-matrix td { text-align: center; padding: 0.35rem; }
-
-  .matrix-dot {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-  }
-
-  .chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-    height: 140px;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-  }
-
-  .bar-col {
-    flex: 1;
-    min-width: 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    position: relative;
-    cursor: pointer;
-    border-radius: 8px;
-    padding-top: 1.5rem;
-    transition: background 0.15s ease;
-  }
-
-  .bar-col:hover, .bar-col.active { background: var(--surface-2); }
-
-  .bar-tooltip {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-4px);
-    background: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.45rem 0.7rem;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.15s ease;
-    z-index: 5;
-    text-align: center;
-  }
-
-  .bar-tooltip b { color: var(--teal); font-family: 'Space Mono', monospace; }
-  .bar-col:hover .bar-tooltip { opacity: 1; }
-
-  .bar-value {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--text-mute);
-  }
-
-  .bar-fill {
-    width: 100%;
-    max-width: 28px;
-    background: linear-gradient(to top, var(--teal), #5FAFA466);
-    border-radius: 6px 6px 2px 2px;
-  }
-
-  .bar-col.active .bar-fill { background: linear-gradient(to top, var(--teal), #8FCFC4); }
-
-  .bar-day {
-    font-size: 0.68rem;
-    color: var(--text-mute);
-    margin-top: 0.2rem;
-  }
-
-  .day-detail {
-    display: none;
-    background: var(--ink);
-    border: 1px solid var(--teal);
-    border-radius: 12px;
-    padding: 1.1rem 1.25rem;
-    margin-top: 1.25rem;
-  }
-
-  .day-detail.show { display: block; }
-
-  .day-detail-date {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.78rem;
-    color: var(--teal);
-    margin-bottom: 0.6rem;
-  }
-
-  .day-detail-score { font-size: 0.92rem; margin-bottom: 0.6rem; }
-  .day-detail-score b { font-family: 'Space Mono', monospace; color: var(--teal); }
-
-  .day-detail-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-  .day-detail-freedoms {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-  }
-
-  .freedom-stat {
-    background: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 0.7rem 0.4rem;
-    text-align: center;
-  }
-
-  .freedom-stat-emoji { display: block; font-size: 1.15rem; margin-bottom: 0.2rem; }
-  .freedom-stat-lbl { display: block; font-size: 0.62rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
-  .freedom-stat-val { display: block; font-family: 'Space Mono', monospace; font-size: 1.15rem; font-weight: 700; }
-
-  @media (max-width: 420px) {
-    .day-detail-freedoms { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  .day-detail-tag {
-    font-size: 0.78rem;
-    color: var(--text-mute);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-  }
-
-  .day-detail-empty { font-size: 0.85rem; color: var(--text-mute); }
-
-  .day-detail.win {
-    border-color: var(--teal);
-    box-shadow: 0 0 30px -8px var(--teal-dim);
-  }
-
-  .day-detail-win {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1.05rem;
-    color: var(--teal);
-  }
-
-  .report-card.win {
-    border-color: var(--teal);
-    box-shadow: 0 0 24px -8px var(--teal-dim);
-  }
-
-  .bg-texture {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background-repeat: repeat;
-    background-size: 420px 420px;
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  body > * { position: relative; z-index: 1; }
-
-  .levels-intro { color: var(--text-mute); margin-bottom: 1.5rem; line-height: 1.55; }
-  .levels-section { margin-bottom: 1.5rem; }
-  .checkin-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-    background: var(--surface); border: 1px solid var(--teal); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
-  .checkin-cta p { margin: 0; font-size: 0.92rem; }
-  .checkin-cta.done { border-color: var(--line); }
-  .checkin-cta.done p { color: var(--text-mute); }
-  a.btn { text-decoration: none; display: inline-block; }
-  .code-hint { color: var(--text-mute); font-size: 0.88rem; line-height: 1.5; }
-  .code-hint b { color: var(--text); font-weight: 600; }
-  .code-input { font-family: 'Space Mono', monospace; font-size: 1.4rem !important; letter-spacing: 0.35em; text-align: center; }
-  .code-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-  .reset-zone { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-  .reset-zone p { color: var(--text-mute); font-size: 0.85rem; margin-bottom: 0.75rem; }
-  .btn-outline { background: transparent; color: var(--text-mute); border: 1px solid var(--line); }
-  .btn-outline:hover { border-color: var(--rust); color: var(--rust); }
-  .btn-danger { background: var(--rust); color: #1b0d07; }
-  .btn-danger:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 12, 13, 0.78); z-index: 50;
-    display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
-  .modal { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line);
-    border-radius: 18px; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
-  .modal h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.3rem; margin-bottom: 0.4rem; }
-  .modal > p { color: var(--text-mute); font-size: 0.9rem; margin-bottom: 1.1rem; }
-  .reset-option { border: 1px solid var(--line); border-radius: 14px; padding: 1rem; margin-bottom: 0.75rem; }
-  .reset-option h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
-  .reset-option p { color: var(--text-mute); font-size: 0.85rem; margin-bottom: 0.8rem; line-height: 1.5; }
-  .reset-option.danger { border-color: #C9836855; }
-  .reset-option input { width: 100%; background: var(--ink); border: 1px solid var(--line); border-radius: 10px;
-    color: var(--text); font-family: 'Space Mono', monospace; font-size: 0.95rem; padding: 0.7rem 0.9rem; margin-bottom: 0.7rem; }
-  .modal-cancel { width: 100%; margin-top: 0.25rem; }
-  .confirm-label { display: block; font-size: 0.82rem; color: var(--text-mute); margin-bottom: 0.45rem; }
-  .confirm-label b { color: var(--text); word-break: break-all; }
-
-  /* ---- White page, original dark components ---- */
-  body { background: var(--page) !important; color: var(--page-text); }
-  .brand, .site-brand, header a { color: var(--page-text) !important; }
-  .header-auth-btn { color: var(--page-mute); border-color: #0E1A1C26; }
-  #loginView h1, #reportsView h1 { color: var(--page-text); }
-  .sub, .levels-intro, .reset-zone p { color: var(--page-mute) !important; }
-  .levels-section .grow-rule { color: var(--page-text); }
-  .levels-section .grow-more summary, .levels-section .grow-note, .levels-section .grow-step { color: var(--page-mute); }
-  .levels-section .grow-step { border-color: #0E1A1C26; }
-  .levels-section .grow-step b { color: var(--page-text); }
-  .reset-zone { border-top-color: #0E1A1C1a; }
-  .reset-zone .btn-outline { color: var(--page-mute); border-color: #0E1A1C26; }
-  .login-box, .trend-box, .checkin-cta, .modal, .lv-card { color: var(--text); }
-</style>
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -488,98 +46,115 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     })(window, document, "clarity", "script", "ypu6j0pcm2");
 </script>
 <!-- End Microsoft Clarity -->
+<style>
+  .page-title { font-size: clamp(1.8rem, 7vw, 2.4rem); margin: 1.8rem 0 0.4rem; text-shadow: 0 2px 0 #000; }
+  .cta-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .cta-row p { margin: 0; }
+  .reset-zone { margin-top: 2.5rem; padding-top: 1.4rem; border-top: 1px solid #ffffff1a; }
+  .reset-zone p { color: var(--text-mute); font-size: 0.88rem; margin-bottom: 0.8rem; }
+  .confirm-label { display: block; font-size: 0.82rem; color: var(--text-mute); margin-bottom: 0.45rem; }
+  .confirm-label b { color: var(--text); word-break: break-all; }
+</style>
 </head>
 <body>
+<div class="wheat back" aria-hidden="true"></div>
+<div class="wheat front" aria-hidden="true"></div>
 
-  <header>
-    <div class="header-inner">
-      <a class="brand" href="index.html">Home</a>
-      <button class="header-auth-btn" id="headerAuthBtn" onclick="headerAuthAction()"></button>
-    </div>
-  </header>
-
-  <div class="wrap">
-
-    <div id="loginView">
-      <h1>Back to your garden</h1>
-      <p class="sub">Log in with your email and password. New here? The same form creates your account.</p>
-      <div class="login-box">
-        <div class="login-form" id="loginStep">
-          <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
-          <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-          <button class="btn" id="loginBtn" onclick="doLogin()">Log in</button>
-          <button class="link-btn" onclick="startForgot()">Forgot password?</button>
-        </div>
-        <div class="login-form hidden" id="resetStep">
-          <p class="code-hint">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute — check spam too.</p>
-          <input type="text" id="code" class="code-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-          <input type="password" id="newPassword" placeholder="New password (6+ characters)" autocomplete="new-password">
-          <button class="btn" id="resetBtn" onclick="finishReset()">Save password &amp; log in</button>
-          <div class="code-links">
-            <button class="link-btn" onclick="startForgot(true)">Send a new code</button>
-            <button class="link-btn" onclick="backToLogin()">Back</button>
-          </div>
-        </div>
-        <p class="auth-msg" id="loginMsg"></p>
-      </div>
-    </div>
-
-    <div id="reportsView" class="hidden">
-      <h1>Your garden</h1>
-      <p class="levels-intro">Four freedoms, growing on their own.</p>
-
-      <div id="checkinCta"></div>
-
-      <div class="levels-section">
-        <div class="lv-grid" id="levelGrid"></div>
-        <div id="levelLadder"></div>
-      </div>
-
-      <div id="matrixBox"></div>
-
-      <div class="reset-zone">
-        <p>Want a fresh start?</p>
-        <button class="btn btn-outline" onclick="openResetModal()">Reset…</button>
-      </div>
-    </div>
-
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html">Life <span>Score</span></a>
+    <button class="icon-btn sound-btn" onclick="Sound.toggle()" aria-label="Sound on — tap to mute">🔊</button>
+    <button class="header-auth-btn" id="headerAuthBtn" onclick="headerAuthAction()">Log in</button>
   </div>
+</header>
 
-  <div class="modal-backdrop hidden" id="resetModal" onclick="if (event.target === this) closeResetModal()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
-      <h2 id="resetTitle">Reset</h2>
-      <p>Pick what you want to reset.</p>
+<main class="wrap">
 
-      <div class="reset-option">
-        <h3>🔁 Restart the game</h3>
-        <p>All four freedoms go back to seeds and your game starts again today. Your past check-ins stay, and the day-by-day table keeps showing them.</p>
-        <button class="btn" id="restartBtn" onclick="restartGame()">Restart from today</button>
+  <!-- ===== Login ===== -->
+  <section id="loginView">
+    <h1 class="page-title">Welcome back</h1>
+    <p class="muted">Log in with your email and password. New here? The same form creates your account.</p>
+    <div class="card" style="margin-top:1.4rem;">
+      <div class="form" id="loginStep" style="margin-top:0;">
+        <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+        <button class="btn" id="loginBtn" onclick="doLogin()">Log in</button>
+        <button class="link-btn" onclick="startForgot()">Forgot password?</button>
       </div>
-
-      <div class="reset-option danger">
-        <h3>🗑️ Delete all my data</h3>
-        <p>Permanently deletes every check-in and your whole garden. Your account stays so you can start over. <b>This can't be undone.</b></p>
-        <label class="confirm-label" for="deleteConfirm">To confirm, type your email: <b id="deleteEmailHint"></b></label>
-        <input type="email" id="deleteConfirm" placeholder="Type your email" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="btn btn-danger" id="deleteBtn" onclick="deleteAllData()">Delete everything</button>
+      <div class="form hidden" id="resetStep" style="margin-top:0;">
+        <p class="hint muted">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute — check spam too.</p>
+        <input type="text" id="code" class="code-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        <input type="password" id="newPassword" placeholder="New password (6+ characters)" autocomplete="new-password">
+        <button class="btn" id="resetBtn" onclick="finishReset()">Save password &amp; log in</button>
+        <div class="row" style="gap:1.2rem;">
+          <button class="link-btn" onclick="startForgot(true)">Send a new code</button>
+          <button class="link-btn" onclick="backToLogin()">Back</button>
+        </div>
       </div>
-
-      <p class="auth-msg" id="resetMsg"></p>
-      <button class="btn btn-outline modal-cancel" onclick="closeResetModal()">Cancel</button>
+      <p class="msg" id="loginMsg"></p>
     </div>
+  </section>
+
+  <!-- ===== My days ===== -->
+  <section id="daysView" class="hidden">
+    <h1 class="page-title">My days</h1>
+    <p class="muted">Every saved spin, day by day. 🟢 green = stayed free · 🔴 red = it showed up.</p>
+
+    <div class="card" style="margin-top:1.4rem;" id="todayCard"></div>
+
+    <div class="card">
+      <h2>Your pattern</h2>
+      <p class="muted" style="font-size:0.9rem;">Last 14 saved days. Swipe sideways to see more.</p>
+      <div id="dayTable"></div>
+    </div>
+
+    <div class="reset-zone">
+      <p>Want a fresh start?</p>
+      <button class="btn btn-ghost" onclick="openResetModal()">Reset…</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Reset modal ===== -->
+<div class="modal-backdrop hidden" id="resetModal" onclick="if (event.target === this) closeResetModal()">
+  <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">Reset</h2>
+    <p class="muted">Pick what you want to reset.</p>
+
+    <div class="option">
+      <h3>🔁 Start fresh from today</h3>
+      <p>Your table starts again from today. Older days are hidden, not deleted.</p>
+      <button class="btn" id="restartBtn" onclick="restartGame()">Start fresh</button>
+    </div>
+
+    <div class="option danger">
+      <h3>🗑️ Delete all my data</h3>
+      <p>Permanently deletes every saved day. Your account stays so you can start over. <b>This can't be undone.</b></p>
+      <label class="confirm-label" for="deleteConfirm">To confirm, type your email: <b id="deleteEmailHint"></b></label>
+      <input type="email" id="deleteConfirm" placeholder="Type your email" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div style="margin-top:0.8rem;"><button class="btn btn-danger" id="deleteBtn" onclick="deleteAllData()">Delete everything</button></div>
+    </div>
+
+    <p class="msg" id="resetMsg" style="margin-top:0.8rem;"></p>
+    <button class="btn btn-ghost" style="width:100%;margin-top:0.6rem;" onclick="closeResetModal()">Cancel</button>
   </div>
+</div>
+
+<footer>Life Score — what we don't quit, we choose</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="lifescore.js"></script>
 <script>
+  Sound.setMuted(Sound.muted);
   let currentUser = null;
   let pendingEmail = '';
 
   function setLoginMsg(text, kind) {
     const el = document.getElementById('loginMsg');
     el.textContent = text;
-    el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+    el.className = 'msg' + (kind ? ' ' + kind : ' error');
   }
 
   async function doLogin() {
@@ -594,7 +169,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
         if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
         if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
       }
-      setLoginMsg('');
+      setLoginMsg('', 'success');
       await loadAndShow(user);
     } catch (err) {
       setLoginMsg(err.message);
@@ -624,7 +199,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     document.getElementById('loginStep').classList.remove('hidden');
     document.getElementById('code').value = '';
     document.getElementById('newPassword').value = '';
-    setLoginMsg('');
+    setLoginMsg('', 'success');
   }
 
   async function finishReset() {
@@ -633,7 +208,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     setLoginMsg('Checking your code...', 'success');
     try {
       const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value);
-      setLoginMsg('');
+      setLoginMsg('', 'success');
       await loadAndShow(user);
     } catch (err) {
       setLoginMsg(err.message);
@@ -645,122 +220,47 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
   document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   document.getElementById('newPassword').addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(); });
 
-  async function fetchReports(userId) {
-    const { data, error } = await supabaseClient
-      .from('reports')
-      .select('habits, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: true });
-    if (error) throw new Error('Could not load your check-ins: ' + error.message);
-    return data || [];
-  }
-
   async function loadAndShow(user) {
     currentUser = user;
     try {
-      const rows = await fetchReports(user.id);
-      render(rows);
+      render(await fetchReports(user.id));
     } catch (err) {
       setLoginMsg(err.message);
     }
   }
 
-  // Safety net: if this account has old rows from before check-ins were
-  // capped at one per day, only keep the most recent row per calendar date.
-  function dedupeByDay(rows) {
-    const byDay = new Map();
-    rows.forEach(r => {
-      const dayKey = localDateStr(new Date(r.created_at));
-      const existing = byDay.get(dayKey);
-      if (!existing || new Date(r.created_at) > new Date(existing.created_at)) byDay.set(dayKey, r);
-    });
-    return [...byDay.values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  }
-
   function render(rows) {
     document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('reportsView').classList.remove('hidden');
+    document.getElementById('daysView').classList.remove('hidden');
     setHeaderAuth(true);
 
-    const today = localDateStr();
-    const restart = restartDateOf(currentUser);
-    const chronological = dedupeByDay(rows);
+    const since = restartDateOf(currentUser);
+    const days = rowsByDay(rows, since);
+    const todayStr = localDateStr();
+    const todayRow = days.find(d => d.day === todayStr);
 
-    // Levels
-    const dayMarks = buildDayMarks(chronological, restart, null);
-    const start = gameStartDate(dayMarks, restart, today);
-    const levels = computeLevels(dayMarks, start, today);
-    renderLevelCards(document.getElementById('levelGrid'), levels);
-    document.getElementById('levelLadder').innerHTML = levelLadderHtml();
-
-    // Today's check-in prompt
-    const checkedInToday = chronological.some(r => localDateStr(new Date(r.created_at)) === today);
-    document.getElementById('checkinCta').innerHTML = checkedInToday
-      ? `<div class="checkin-cta done"><p>✓ You've checked in today. Come back tomorrow.</p></div>`
-      : `<div class="checkin-cta"><p>You haven't spun today.</p><a class="btn" href="index.html#pickerSection">🎰 Spin today's reels</a></div>`;
-
-    // Habit pattern by day (unchanged — shows every saved check-in, last 14)
-    const box = document.getElementById('matrixBox');
-    if (!chronological.length) {
-      box.innerHTML = `
-        <div class="trend-box">
-          <p class="trend-headline">Habit pattern by day</p>
-          <p class="trend-sub" style="margin-bottom:0;">No check-ins yet. Spin your reels and your days will show up here.</p>
-        </div>`;
-      return;
+    const card = document.getElementById('todayCard');
+    if (todayRow) {
+      const r = rateDay(habitNamesFromRow(todayRow.row));
+      const word = r.total.jackpot ? '🎰 JACKPOT' : RATINGS[r.total.index];
+      card.innerHTML = `<div class="cta-row"><div><p class="muted" style="font-size:0.85rem;">Today</p><h2 style="margin:0;">${word}</h2></div>
+        <a class="btn btn-ghost" href="index.html#picker">Spin again</a></div>`;
+    } else {
+      card.innerHTML = `<div class="cta-row"><p>You haven't spun today.</p><a class="btn btn-gold" href="index.html#picker">🎰 Spin today's reels</a></div>`;
     }
-    box.innerHTML = `
-      <div class="trend-box">
-        <p class="trend-headline">Habit pattern by day</p>
-        <p class="trend-sub">Each row is a habit. 🔴 red = marked that day, 🟢 green = a clean day.</p>
-        <div class="habit-matrix-wrap" id="habitMatrix"></div>
-      </div>`;
-    renderHabitMatrix(
-      document.getElementById('habitMatrix'),
-      chronological.slice(-14),
-      r => new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    );
-  }
 
-  function habitNamesOf(report) {
-    return habitNamesFromRow(report);
-  }
-
-  // Day × habit table: rows grouped by freedom, columns are check-in days.
-  function renderHabitMatrix(containerEl, chronological, dateLabelFn) {
-    const dayHeaders = chronological.map(r => `<th>${dateLabelFn(r)}</th>`).join('');
-    const markedSets = chronological.map(r => new Set(habitNamesOf(r)));
-
-    let bodyRows = '';
-    Object.values(FREEDOM_CATEGORIES).forEach(cat => {
-      bodyRows += `<tr class="matrix-cat-row"><td colspan="${chronological.length + 1}" style="--cat-color:${cat.color}">${cat.emoji} ${cat.label}</td></tr>`;
-      cat.items.forEach(habitName => {
-        const cells = markedSets.map(set => {
-          const marked = set.has(habitName);
-          const color = marked ? '#D9534F' : '#4CAF7D';
-          const title = marked ? 'marked' : 'clean day';
-          return `<td><span class="matrix-dot" style="background:${color}" title="${title}"></span></td>`;
-        }).join('');
-        bodyRows += `<tr><td class="matrix-habit-name">${habitName}</td>${cells}</tr>`;
-      });
-    });
-
-    containerEl.innerHTML = `
-      <table class="habit-matrix">
-        <thead><tr><th></th>${dayHeaders}</tr></thead>
-        <tbody>${bodyRows}</tbody>
-      </table>`;
+    renderDayTable(document.getElementById('dayTable'), rows, since, 14);
   }
 
   // ---------- Reset ----------
   function setResetMsg(text, kind) {
     const el = document.getElementById('resetMsg');
     el.textContent = text;
-    el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+    el.className = 'msg' + (kind ? ' ' + kind : ' error');
   }
 
   function openResetModal() {
-    setResetMsg('');
+    setResetMsg('', 'success');
     document.getElementById('deleteConfirm').value = '';
     document.getElementById('deleteBtn').disabled = false;
     document.getElementById('deleteEmailHint').textContent = (currentUser && currentUser.email) || '';
@@ -771,12 +271,10 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     document.getElementById('resetModal').classList.add('hidden');
   }
 
-  // Soft reset: stores today's date as the game start on the account.
-  // Check-ins are untouched; levels only count from this day on.
   async function restartGame() {
     const btn = document.getElementById('restartBtn');
     btn.disabled = true;
-    setResetMsg('Restarting...', 'success');
+    setResetMsg('Starting fresh...', 'success');
     try {
       const { data, error } = await supabaseClient.auth.updateUser({ data: { game_start: localDateStr() } });
       if (error) throw new Error(error.message);
@@ -784,13 +282,12 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       render(await fetchReports(currentUser.id));
       closeResetModal();
     } catch (err) {
-      setResetMsg('Could not restart: ' + err.message);
+      setResetMsg('Could not reset: ' + err.message);
     } finally {
       btn.disabled = false;
     }
   }
 
-  // Hard reset: deletes every check-in row for this account.
   async function deleteAllData() {
     const typed = document.getElementById('deleteConfirm').value.trim().toLowerCase();
     const email = ((currentUser && currentUser.email) || '').toLowerCase();
@@ -805,12 +302,8 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       const { error } = await supabaseClient.from('reports').delete().eq('user_id', currentUser.id);
       if (error) throw new Error(error.message);
-
-      // Supabase silently deletes nothing if the database doesn't allow it,
-      // so double-check that the rows are really gone.
       const remaining = await fetchReports(currentUser.id);
       if (remaining.length) throw new Error('the database did not allow it. Please contact support.');
-
       const { data } = await supabaseClient.auth.updateUser({ data: { game_start: null } });
       if (data && data.user) currentUser = data.user;
       render([]);
@@ -826,13 +319,8 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
   // ---------- Header ----------
   function setHeaderAuth(loggedIn) {
     const btn = document.getElementById('headerAuthBtn');
-    if (loggedIn) {
-      btn.textContent = 'Log out';
-      btn.className = 'header-auth-btn logout';
-    } else {
-      btn.textContent = 'Log in';
-      btn.className = 'header-auth-btn';
-    }
+    btn.textContent = loggedIn ? 'Log out' : 'Log in';
+    btn.className = 'header-auth-btn' + (loggedIn ? ' logout' : '');
   }
 
   async function headerAuthAction() {
@@ -840,22 +328,19 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     if (btn.classList.contains('logout')) {
       await supabaseClient.auth.signOut();
       currentUser = null;
-      document.getElementById('reportsView').classList.add('hidden');
+      document.getElementById('daysView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       backToLogin();
       setHeaderAuth(false);
     } else {
-      document.getElementById('email')?.focus();
+      document.getElementById('email').focus();
     }
   }
 
-  // Already logged in (e.g. just joined from the home page)? Go straight to the levels.
-  setHeaderAuth(false);
   (async () => {
     const { data } = await supabaseClient.auth.getSession();
     if (data.session) await loadAndShow(data.session.user);
   })();
 </script>
-
 </body>
 </html>
