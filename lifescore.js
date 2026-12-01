@@ -17,12 +17,12 @@ const FREEDOMS = [
     items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Smoking, alcohol, or drugs', 'Poor posture'] },
   { key: 'time',      short: 'Time',      label: 'Be Time-Free',        emoji: '⏳', color: '#B45CFF',
     items: ['Mindless living', 'Procrastination', 'Excessive gaming', 'Wasting time on TV and the internet'] },
-  { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#FF4FD8',
+  { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#22F0E6',
     items: ['Prejudice', 'Gossiping', 'Lack of boundaries', 'Talking too much', 'Inability to say no'] }
 ];
 
 // The sixth reel: all five together.
-const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐', color: '#22F0E6' };
+const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐', color: '#FF4FD8' };
 const REELS = [...FREEDOMS, TOTAL_REEL];
 const ALL_HABITS = FREEDOMS.flatMap(f => f.items);
 
@@ -98,32 +98,64 @@ function restartDateOf(user) {
    Day-by-day table (shared by the home page and My days)
    ====================================================================== */
 
-function renderDayTable(containerEl, rows, sinceDateStr, maxDays) {
-  const days = rowsByDay(rows, sinceDateStr).slice(-(maxDays || 14));
-  if (!days.length) {
-    containerEl.innerHTML = '<p class="table-empty">No days saved yet. Spin your reels and your days will show up here.</p>';
-    return;
+function addDaysStr(dateStr, n) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return localDateStr(d);
+}
+
+// Calendar table: recent days, today, and the next 20 days left empty to fill in.
+const FUTURE_DAYS = 20;
+function renderDayTable(containerEl, rows, sinceDateStr, maxPastDays) {
+  const todayStr = localDateStr();
+  const saved = new Map(rowsByDay(rows, sinceDateStr).map(d => [d.day, d.row]));
+  let start = saved.size ? [...saved.keys()][0] : todayStr;
+  const earliest = addDaysStr(todayStr, -(maxPastDays || 13));
+  if (start < earliest) start = earliest;
+  if (sinceDateStr && start < sinceDateStr) start = sinceDateStr;
+
+  const days = [];
+  for (let d = start; d <= addDaysStr(todayStr, FUTURE_DAYS); d = addDaysStr(d, 1)) {
+    const row = saved.get(d);
+    const marks = row ? new Set(habitNamesFromRow(row)) : null;
+    days.push({
+      day: d,
+      state: d > todayStr ? 'future' : (row ? 'saved' : 'missed'),
+      today: d === todayStr,
+      marks,
+      rated: marks ? rateDay(marks) : null
+    });
   }
+
   const label = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const marks = days.map(d => new Set(habitNamesFromRow(d.row)));
-  const rated = marks.map(m => rateDay(m));
+  const cls = d => `${d.today ? ' is-today' : ''}${d.state === 'future' ? ' is-future' : ''}`;
+  const chip = (d, r) => d.rated
+    ? `<span class="dt-chip r${r.index}">${r.jackpot ? '🎰' : RATINGS[r.index]}</span>`
+    : '<span class="dt-chip empty">·</span>';
+  const dot = (d, name) => d.marks
+    ? `<span class="dt-dot ${d.marks.has(name) ? 'bad' : 'ok'}" title="${d.marks.has(name) ? 'marked' : 'clean'}"></span>`
+    : `<span class="dt-dot empty"></span>`;
 
-  let head = '<tr><th class="dt-corner"></th>' + days.map(d => `<th>${label(d.day)}</th>`).join('') + '</tr>';
-  let body = '<tr class="dt-total"><td class="dt-name">⭐ Total</td>' + rated.map(r =>
-    `<td><span class="dt-chip r${r.total.index}">${r.total.jackpot ? '🎰' : RATINGS[r.total.index]}</span></td>`).join('') + '</tr>';
+  const head = '<tr><th class="dt-corner"></th>' + days.map(d =>
+    `<th class="${cls(d).trim()}">${d.today ? 'Today' : label(d.day)}</th>`).join('') + '</tr>';
 
+  let body = '';
   FREEDOMS.forEach(f => {
     body += `<tr class="dt-cat" style="--c:${f.color}"><td class="dt-name">${f.emoji} ${f.label}</td>` +
-      rated.map(r => `<td><span class="dt-chip r${r[f.key].index}">${RATINGS[r[f.key].index]}</span></td>`).join('') + '</tr>';
+      days.map(d => `<td class="${cls(d).trim()}">${chip(d, d.rated && d.rated[f.key])}</td>`).join('') + '</tr>';
     f.items.forEach(name => {
-      body += `<tr><td class="dt-name dt-habit">${name}</td>` + marks.map(m =>
-        `<td><span class="dt-dot ${m.has(name) ? 'bad' : 'ok'}" title="${m.has(name) ? 'marked' : 'clean'}"></span></td>`).join('') + '</tr>';
+      body += `<tr class="dt-row"><td class="dt-name dt-habit">${name}</td>` +
+        days.map(d => `<td class="${cls(d).trim()}">${dot(d, name)}</td>`).join('') + '</tr>';
     });
   });
+  body += `<tr class="dt-total" style="--c:${TOTAL_REEL.color}"><td class="dt-name">⭐ Total</td>` +
+    days.map(d => `<td class="${cls(d).trim()}">${chip(d, d.rated && d.rated.total)}</td>`).join('') + '</tr>';
 
   containerEl.innerHTML = `<div class="dt-wrap"><table class="day-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   const wrap = containerEl.querySelector('.dt-wrap');
-  wrap.scrollLeft = wrap.scrollWidth; // newest day in view
+  const th = wrap.querySelector('th.is-today');
+  const nameW = wrap.querySelector('.dt-corner').offsetWidth;
+  if (th) wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - th.offsetWidth * 2);
 }
 
 /* ======================================================================
@@ -230,7 +262,7 @@ function createReelBank(containerEl, opts) {
       <div class="reel-window">
         <div class="band band-name"><span>${r.short}</span></div>
         <div class="band band-word"><div class="reel-strip">${wordHtml(2)}</div></div>
-        <div class="band band-dots"><span class="reel-dots"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="band band-icon"><span class="reel-icon">${r.emoji}</span><span class="reel-dots"><i></i><i></i><i></i><i></i><i></i></span></div>
         <div class="reel-shade"></div>
       </div>
     </div>`).join('');
