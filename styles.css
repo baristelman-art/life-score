@@ -112,32 +112,33 @@ h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 500; }
 }
 .reel-window {
   position: relative; flex: 1; overflow: hidden;
-  /* Name, icon, rating, dots — equal space above, between and below. */
-  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
   border-radius: calc(var(--rw) * 0.11);
   background: var(--reel-in);
   box-shadow: inset 0 0 0 1px #000, inset 10px 0 14px -6px rgba(0,0,0,.6), inset -10px 0 14px -6px rgba(0,0,0,.6),
               inset 0 8px 14px -4px rgba(0,0,0,.55), inset 0 -8px 14px -4px rgba(0,0,0,.55);
 }
+.reel-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.reel.spinning .reel-strip { filter: blur(1.2px); }
+/* Spinning face and fixed layer share one layout: equal space above, between and below. */
+.face, .reel-fixed {
+  height: calc(var(--rh) - 15px);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+}
+.reel-fixed { position: absolute; inset: 0; height: auto; pointer-events: none; z-index: 2; }
+.ghost { visibility: hidden; }
+.dots-space { height: calc(var(--rw) * 0.07); }
 .reel-name {
   font-family: 'Space Mono', monospace; font-weight: 700;
   font-size: calc(var(--rw) * 0.12); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1;
-  color: color-mix(in srgb, var(--c) 72%, #fff);
-  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 8px color-mix(in srgb, var(--c) 60%, transparent);
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
 .reel-icon { font-size: calc(var(--rw) * 0.26); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-.word-slot { position: relative; width: 100%; height: calc(var(--rw) * 0.32); overflow: hidden; }
-.word-slot .reel-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
-.reel.spinning .reel-strip { filter: blur(1.2px); }
 .word {
-  height: var(--bh, calc(var(--rw) * 0.32));
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Inter', sans-serif; font-weight: 800;
+  font-family: 'Inter', sans-serif; font-weight: 800; line-height: 1;
   font-size: calc(var(--rw) * 0.155); letter-spacing: -0.01em;
-  color: color-mix(in srgb, var(--c) 80%, #fff); text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 3px #000;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
-.word.r3 { text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); }
-.word.r4 { color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px rgba(0,0,0,.8), 0 0 6px var(--c), 0 0 16px var(--c); }
+.word.r4 { text-shadow: 0 0 2px #000, 0 0 10px #fff, 0 0 18px #fff; }
 .reel-dots { display: flex; gap: calc(var(--rw) * 0.04); }
 .reel-dots i { width: calc(var(--rw) * 0.07); height: calc(var(--rw) * 0.07); border-radius: 50%; background: rgba(0,0,0,.4); box-shadow: inset 0 1px 2px #000; transition: background .08s; }
 .reel-dots i.on { background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 8px var(--c); }
@@ -337,7 +338,7 @@ footer { text-align: center; color: var(--text-mute); font-size: 0.8rem; padding
 
 /* ---------- Theme: zemin #2B1E4D · başak #8C7724 · butonlar #2B2DAB · makara içi #B82BBD ---------- */
 :root {
-  --page: #2B1E4D; --wheat: #8C7724; --reel-in: #B82BBD;
+  --page: #2B1E4D; --wheat: #8C7724; --reel-in: #2B2DAB;
   --btn: #2B2DAB; --btn-hi: #4245C9; --btn-lo: #23258F; --btn-deep: #12135A;
 }
 html, body { background: var(--page); }
@@ -373,3 +374,13 @@ html, body { background: var(--page); }
   box-shadow: 0 1px 0 var(--btn-deep), 0 0 0 2px var(--c), 0 0 16px -4px var(--c), inset 0 2px 6px rgba(0,0,0,.4);
 }
 .habit-btn.active .check { background: var(--c); border-color: var(--c); color: #071113; }
+
+/* ---------- Snow-white text everywhere, white reel frames ---------- */
+:root { --snow: #FFFAFA; --text: var(--snow); --text-mute: var(--snow); }
+body, body * { color: var(--snow) !important; }
+::placeholder { color: rgba(255, 250, 250, 0.5) !important; }
+.reel { border: 2px solid var(--snow); box-shadow: inset 0 0 0 1px #000, 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+.reel.landed.win { border-color: var(--snow); box-shadow: inset 0 0 0 1px #000, 0 0 14px rgba(255,250,250,.55), 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+.freedom-title, .reel-name { text-shadow: 0 1px 2px #000; }
+.result-banner.jackpot .rb-big { text-shadow: 0 0 10px #fff, 0 0 28px #FFD23F; }
+.habit-btn.active .check { color: #0d0820 !important; }

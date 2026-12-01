@@ -243,60 +243,64 @@ const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-
 
 function randomIndex() { return Math.floor(Math.random() * RATINGS.length); }
 
-function wordHtml(idx, text) {
-  return `<div class="word r${idx}">${text || RATINGS[idx]}</div>`;
+// One full reel face: name, icon and rating. The whole face spins;
+// the five dots sit on a fixed layer on top and never spin.
+function faceHtml(r, idx, text) {
+  return `<div class="face r${idx}">
+    <div class="reel-name">${r.short}</div>
+    <div class="reel-icon">${r.emoji}</div>
+    <div class="word r${idx}">${text || RATINGS[idx]}</div>
+    <div class="dots-space"></div>
+  </div>`;
 }
 
 function setDots(el, idx) {
   el.querySelectorAll('.reel-dots i').forEach((d, k) => d.classList.toggle('on', k <= idx));
 }
 
-// Builds the 6 reels into a container. Each reel window has three parts:
-// the freedom's name on top, the rating in the middle (this part spins),
-// and five indicator dots at the bottom.
 function createReelBank(containerEl, opts) {
   const quiet = !!(opts && opts.quiet);
   containerEl.classList.add('reel-bank');
   containerEl.innerHTML = REELS.map(r => `
     <div class="reel" data-key="${r.key}" style="--c:${r.color}">
       <div class="reel-window">
-        <div class="reel-name">${r.short}</div>
-        <div class="reel-icon">${r.emoji}</div>
-        <div class="word-slot"><div class="reel-strip">${wordHtml(2)}</div></div>
-        <div class="reel-dots"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="reel-strip">${faceHtml(r, 2)}</div>
+        <div class="reel-fixed" aria-hidden="true">
+          <div class="reel-name ghost">${r.short}</div>
+          <div class="reel-icon ghost">${r.emoji}</div>
+          <div class="word ghost">Excellent</div>
+          <div class="reel-dots"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
         <div class="reel-shade"></div>
       </div>
     </div>`).join('');
 
   const reels = REELS.map(r => ({ def: r, el: containerEl.querySelector(`.reel[data-key="${r.key}"]`) }));
-  reels.forEach(({ el }) => {
+  reels.forEach(({ def, el }) => {
     const idx = randomIndex();
-    el.querySelector('.reel-strip').innerHTML = wordHtml(idx);
-    el.querySelector('.reel-strip').firstElementChild.className = `word r${idx}`;
+    el.querySelector('.reel-strip').innerHTML = faceHtml(def, idx);
     el.className = `reel landed r${idx}`;
     setDots(el, idx);
   });
 
   function spinOne(i, idx, delay, text) {
-    const { el } = reels[i];
+    const { def, el } = reels[i];
     return new Promise(resolve => {
       setTimeout(() => {
         const strip = el.querySelector('.reel-strip');
-        const n = REDUCED_MOTION ? 3 : 14 + i * 2;
-        let html = wordHtml(idx, text);
-        for (let k = 0; k < n; k++) html += wordHtml(randomIndex());
+        const n = REDUCED_MOTION ? 3 : 10 + i * 2;
+        let html = faceHtml(def, idx, text);
+        for (let k = 0; k < n; k++) html += faceHtml(def, randomIndex());
         strip.innerHTML = html;
-        const h = el.querySelector('.word-slot').offsetHeight;
-        strip.style.setProperty('--bh', h + 'px');
+        const h = el.querySelector('.reel-window').clientHeight;
         strip.style.transition = 'none';
         strip.style.transform = `translateY(${-n * h}px)`;
         el.className = 'reel spinning';
         strip.offsetHeight; // reflow
-        const dur = REDUCED_MOTION ? 300 : 1100 + i * 180;
-        strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.18,1.06)`;
+        const dur = REDUCED_MOTION ? 300 : 1200 + i * 180;
+        strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.18,1.04)`;
         strip.style.transform = 'translateY(0)';
 
-        // Ticks (and flickering dots) while the reel turns.
         const ticks = 14;
         let t = 0;
         const iv = setInterval(() => {
