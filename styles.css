@@ -384,3 +384,35 @@ body, body * { color: var(--snow) !important; }
 .freedom-title, .reel-name { text-shadow: 0 1px 2px #000; }
 .result-banner.jackpot .rb-big { text-shadow: 0 0 10px #fff, 0 0 28px #FFD23F; }
 .habit-btn.active .check { color: #0d0820 !important; }
+
+
+/* Unmarked habits: keep the check box empty (the white-text rule would otherwise show the ✓). */
+.habit-btn:not(.active) .check { color: transparent !important; text-shadow: none !important; }
+
+/* ---------- Final colours: reels & habit buttons #BC13FE · action buttons #2323FF · green dots ---------- */
+:root {
+  --reel-in: #BC13FE;
+  --hab: #BC13FE; --hab-hi: #CD4BFF; --hab-lo: #9E0AD9; --hab-deep: #5A0680;
+  --dot: #39FF88;
+  --btn: #2323FF; --btn-hi: #4A4AFF; --btn-lo: #1B1BD6; --btn-deep: #0E0E80;
+}
+/* Action buttons (Spin, Nothing today, Log in, sound, …) */
+.btn, .icon-btn, .header-auth-btn { background: linear-gradient(180deg, var(--btn-hi), var(--btn) 55%, var(--btn-lo)); }
+/* Reels: dots all bright green */
+.reel-dots i { background: rgba(0,0,0,.35); }
+.reel-dots i.on { background: var(--dot); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 8px var(--dot); }
+/* Habit buttons */
+.habit-btn {
+  background: linear-gradient(180deg, var(--hab-hi), var(--hab) 55%, var(--hab-lo));
+  box-shadow: 0 5px 0 var(--hab-deep), 0 10px 18px rgba(0,0,0,.35), inset 0 1px 0 #ffffff45;
+}
+.habit-btn .check { background: rgba(40,0,60,.55); border: 2px solid #ffffff55; box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+.habit-btn:not(.active) .check { color: transparent !important; text-shadow: none !important; }
+.habit-btn.active {
+  background: linear-gradient(180deg, #8A08C2, #7206A3);
+  box-shadow: 0 1px 0 var(--hab-deep), 0 0 0 2px var(--dot), 0 0 14px -4px var(--dot), inset 0 2px 6px rgba(0,0,0,.35);
+}
+.habit-btn.active .check { background: var(--dot); border-color: var(--dot); color: #062010 !important; text-shadow: none !important; box-shadow: 0 0 8px var(--dot); }
+/* Freedom headings: bigger and snow white */
+.freedom-title { font-size: 1.55rem; font-weight: 700; letter-spacing: 0.01em; margin-bottom: 0.9rem; text-shadow: 0 2px 4px rgba(0,0,0,.6) !important; }
+.freedom-title span:first-child { font-size: 1.35rem; }
