@@ -260,9 +260,10 @@ function createReelBank(containerEl, opts) {
   containerEl.innerHTML = REELS.map(r => `
     <div class="reel" data-key="${r.key}" style="--c:${r.color}">
       <div class="reel-window">
-        <div class="band band-name"><span>${r.short}</span></div>
-        <div class="band band-word"><div class="reel-strip">${wordHtml(2)}</div></div>
-        <div class="band band-icon"><span class="reel-icon">${r.emoji}</span><span class="reel-dots"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="reel-name">${r.short}</div>
+        <div class="reel-icon">${r.emoji}</div>
+        <div class="word-slot"><div class="reel-strip">${wordHtml(2)}</div></div>
+        <div class="reel-dots"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="reel-shade"></div>
       </div>
     </div>`).join('');
@@ -285,7 +286,7 @@ function createReelBank(containerEl, opts) {
         let html = wordHtml(idx, text);
         for (let k = 0; k < n; k++) html += wordHtml(randomIndex());
         strip.innerHTML = html;
-        const h = el.querySelector('.band-word').offsetHeight;
+        const h = el.querySelector('.word-slot').offsetHeight;
         strip.style.setProperty('--bh', h + 'px');
         strip.style.transition = 'none';
         strip.style.transform = `translateY(${-n * h}px)`;
