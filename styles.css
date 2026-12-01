@@ -416,3 +416,47 @@ body, body * { color: var(--snow) !important; }
 /* Freedom headings: bigger and snow white */
 .freedom-title { font-size: 1.55rem; font-weight: 700; letter-spacing: 0.01em; margin-bottom: 0.9rem; text-shadow: 0 2px 4px rgba(0,0,0,.6) !important; }
 .freedom-title span:first-child { font-size: 1.35rem; }
+
+/* ---------- Update: yellow reel glow, big kicker, blue habit buttons, amber action buttons ---------- */
+:root {
+  --rim: #FFF04D;
+  --btn: #FCBB08; --btn-hi: #FFD24D; --btn-lo: #DFA000; --btn-deep: #7A5600;
+  --hab: #2323FF; --hab-hi: #4A4AFF; --hab-lo: #1B1BD6; --hab-deep: #0E0E80;
+}
+/* Reel frame: near-neon yellow light */
+.reel { border: 2px solid var(--rim); box-shadow: inset 0 0 0 1px #000, 0 0 10px rgba(255,240,77,.55), 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+.reel.landed.win { border-color: var(--rim); box-shadow: inset 0 0 0 1px #000, 0 0 18px rgba(255,240,77,.85), 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+/* "THE FREEDOM SLOT" / "TODAY'S REELS" */
+.kicker { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.16em; text-shadow: 0 2px 6px rgba(0,0,0,.7) !important; }
+/* Action buttons: amber */
+.btn, .icon-btn, .header-auth-btn { background: linear-gradient(180deg, var(--btn-hi), var(--btn) 55%, var(--btn-lo)); text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6) !important; }
+.btn-gold { box-shadow: 0 5px 0 var(--btn-deep), 0 0 0 1.5px #ffffff66, 0 10px 18px rgba(0,0,0,.45), inset 0 1px 0 #ffffff60; }
+.btn-gold:active { box-shadow: 0 0 0 var(--btn-deep), 0 0 0 1.5px #ffffff66, 0 3px 8px rgba(0,0,0,.45); }
+.btn-danger { background: linear-gradient(180deg, #E8A88E, var(--rust) 55%, #A9654B); text-shadow: none !important; }
+/* Habit buttons: #2323FF */
+.habit-btn {
+  background: linear-gradient(180deg, var(--hab-hi), var(--hab) 55%, var(--hab-lo));
+  box-shadow: 0 5px 0 var(--hab-deep), 0 10px 18px rgba(0,0,0,.35), inset 0 1px 0 #ffffff45;
+}
+.habit-btn .check { background: rgba(5,5,60,.55); }
+.habit-btn.active { background: linear-gradient(180deg, #1616B8, #10109A); }
+
+/* ---------- Update: #FFFF33 reel rim and selected habit, #FFF01F action buttons ---------- */
+:root {
+  --rim: #FFFF33;
+  --btn: #FFF01F; --btn-hi: #FFF766; --btn-lo: #E6D500; --btn-deep: #7A7000;
+}
+.reel { border-color: var(--rim); box-shadow: inset 0 0 0 1px #000, 0 0 10px rgba(255,255,51,.55), 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+.reel.landed.win { border-color: var(--rim); box-shadow: inset 0 0 0 1px #000, 0 0 18px rgba(255,255,51,.85), 0 8px 0 -2px #0d0820, 0 14px 18px rgba(0,0,0,.6); }
+/* Selected habit: yellow light around the button and a yellow check box */
+.habit-btn.active { box-shadow: 0 1px 0 var(--hab-deep), 0 0 0 2px var(--rim), 0 0 14px -2px var(--rim), inset 0 2px 6px rgba(0,0,0,.35); }
+.habit-btn.active .check { background: var(--rim); border-color: var(--rim); color: #1A1A00 !important; box-shadow: 0 0 8px var(--rim); }
+/* Action buttons: bright yellow with dark text so they stay readable */
+.btn, .icon-btn, .header-auth-btn { background: linear-gradient(180deg, var(--btn-hi), var(--btn) 55%, var(--btn-lo)); }
+.btn, .btn *, .icon-btn, .header-auth-btn { color: #161400 !important; text-shadow: 0 1px 0 rgba(255,255,255,.4) !important; }
+.btn { box-shadow: 0 5px 0 var(--btn-deep), 0 10px 18px rgba(0,0,0,.45), inset 0 1px 0 #ffffff80; }
+.btn:active { box-shadow: 0 0 0 var(--btn-deep), 0 3px 8px rgba(0,0,0,.45), inset 0 1px 0 #ffffff80; }
+.icon-btn, .header-auth-btn { box-shadow: 0 3px 0 var(--btn-deep), 0 6px 12px rgba(0,0,0,.35), inset 0 1px 0 #ffffff80; }
+.btn-gold { box-shadow: 0 5px 0 var(--btn-deep), 0 0 0 1.5px #ffffff88, 0 10px 18px rgba(0,0,0,.45), inset 0 1px 0 #ffffff80; }
+.btn-danger, .btn-danger * { color: #1b0d07 !important; text-shadow: none !important; }
+.btn-danger { background: linear-gradient(180deg, #E8A88E, var(--rust) 55%, #A9654B); box-shadow: 0 5px 0 #6E3D2A, 0 10px 18px rgba(0,0,0,.45); }
