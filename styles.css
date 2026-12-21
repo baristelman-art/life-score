@@ -482,6 +482,154 @@ body, body * { color: var(--snow) !important; }
 .habit-btn .check { background: rgba(0,60,25,.45); }
 .habit-btn.active { background: linear-gradient(180deg, #179C4A, #12803C); box-shadow: 0 1px 0 #0F6B32, 0 0 0 2px var(--rim), 0 0 14px -2px var(--rim), inset 0 2px 6px rgba(0,0,0,.35); }
 .habit-btn.active .check { color: #0F6B32 !important; }
-.reel-window .reel-name, .reel-window .word, .habit-btn span:first-child { text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px rgba(0,0,0,.7) !important; }
+.reel-window .reel-name, .reel-window .word { text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px rgba(0,0,0,.7) !important; }
 .reel-dots i { background: rgba(0,50,20,.45); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
 .reel-dots i.on { background: var(--dot); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 8px rgba(255,255,255,.9); }
+
+/* ---------- Update: background #111B21 with a fine silver wheat pattern ---------- */
+:root { --page: #111B21; }
+html, body { background: var(--page); }
+.bg-texture { background-color: var(--page); opacity: 1; }
+.card { background: linear-gradient(180deg, #1B2830, #15212A); box-shadow: 0 8px 0 #080D10, 0 20px 40px rgba(0,0,0,.45), inset 0 1px 0 #ffffff10; }
+.reel { background: linear-gradient(180deg, #ffffff10, transparent 18%, transparent 82%, #00000055), linear-gradient(135deg, #22313A, #0B1216); }
+.dt-name, .dt-corner { background: #1A262D; }
+.spin-bar { background: linear-gradient(180deg, transparent, rgba(17,27,33,.96) 30%) !important; }
+.option, .note, input[type=email], input[type=password], input[type=text] { background: #0B1216; }
+.modal-backdrop { background: rgba(5, 9, 11, 0.82); }
+
+/* ===================== Light theme: background #ECE5DD, dark #111B21 text & buttons ===================== */
+:root {
+  --page: #ECE5DD; --ink-text: #111B21;
+  /* Wider reels (1 : 2.6) that still fit two rows on a phone screen */
+  --rw: min(calc((100vw - 20px - 16px) / 3), calc((100svh - 140px) / 5.5), 200px);
+  --rh: calc(var(--rw) * 2.6);
+}
+@media (min-width: 900px) {
+  :root { --rw: min(calc((100vw - 120px) / 6), calc((100vh - 220px) / 2.6), 200px); }
+}
+.reel-bank { gap: 12px 8px; width: 100vw; margin-left: calc(50% - 50vw); }
+@media (min-width: 900px) { .reel-bank { gap: 16px; } }
+
+html, body { background: var(--page); }
+.bg-texture { background-color: var(--page); opacity: 1; }
+
+/* All text dark… */
+body, body * { color: var(--ink-text) !important; text-shadow: none !important; }
+::placeholder { color: rgba(17, 27, 33, 0.45) !important; }
+.freedom-title, .kicker, .hero h1, .page-title, .rb-big { text-shadow: none !important; }
+.result-banner.jackpot .rb-big { color: #B8860B !important; }
+
+/* …except on the dark buttons and inside the reels, where it stays white */
+.btn, .btn *, .icon-btn, .header-auth-btn, .habit-btn, .habit-btn * { color: #FFFFFF !important; }
+.reel-window, .reel-window * { color: #FFFAFA !important; }
+.reel-window .reel-name, .reel-window .word { text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px rgba(0,0,0,.7) !important; }
+.reel-window .word.r4 { text-shadow: 0 0 2px #000, 0 0 10px #fff, 0 0 18px #fff !important; }
+
+/* Dark #111B21 buttons: Spin my reels, Nothing today, Log in, sound, Join, … */
+.btn, .icon-btn, .header-auth-btn {
+  background: linear-gradient(180deg, #2A3942, #111B21 60%, #0B1216);
+  border: 1px solid #00000040;
+}
+.btn { box-shadow: 0 5px 0 #000000, 0 10px 18px rgba(17,27,33,.35), inset 0 1px 0 #ffffff22; }
+.btn:active { box-shadow: 0 0 0 #000, 0 3px 8px rgba(17,27,33,.35), inset 0 1px 0 #ffffff22; }
+.icon-btn, .header-auth-btn { box-shadow: 0 3px 0 #000, 0 6px 12px rgba(17,27,33,.3), inset 0 1px 0 #ffffff22; }
+.icon-btn:active, .header-auth-btn:active { box-shadow: 0 0 0 #000, 0 2px 6px rgba(17,27,33,.3); }
+.btn-gold { box-shadow: 0 5px 0 #000, 0 0 0 1.5px #25D366, 0 10px 18px rgba(17,27,33,.35), inset 0 1px 0 #ffffff22; }
+.btn-gold:active { box-shadow: 0 0 0 #000, 0 0 0 1.5px #25D366, 0 3px 8px rgba(17,27,33,.35); }
+.btn-danger, .btn-danger * { color: #1b0d07 !important; }
+.brand span { color: var(--ink-text) !important; }
+
+/* Habit buttons #111B21 */
+.habit-btn {
+  background: linear-gradient(180deg, #24333C, #111B21 60%, #0B1216);
+  border: 1px solid #00000040;
+  box-shadow: 0 5px 0 #000, 0 10px 18px rgba(17,27,33,.3), inset 0 1px 0 #ffffff1c;
+}
+.habit-btn .check { background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); box-shadow: none; }
+.habit-btn:not(.active) .check { color: transparent !important; }
+.habit-btn.active {
+  background: linear-gradient(180deg, #1C2A32, #0B1216);
+  box-shadow: 0 1px 0 #000, 0 0 0 2px #25D366, 0 0 14px -2px #25D366, inset 0 2px 6px rgba(0,0,0,.4);
+}
+.habit-btn.active .check { background: #25D366; border-color: #25D366; color: #0B1216 !important; box-shadow: 0 0 8px #25D366; }
+
+/* Light surfaces: cards, table, inputs, modal */
+.card { background: linear-gradient(180deg, #FBF8F4, #F3EDE6); border: 1px solid #0000001a; box-shadow: 0 6px 0 #D8CFC4, 0 16px 30px rgba(17,27,33,.12), inset 0 1px 0 #ffffff; }
+.option, .note { background: #FFFFFF; border-color: #0000001a; }
+.option.danger { border-color: #C9836888; }
+input[type=email], input[type=password], input[type=text] { background: #FFFFFF; border: 1px solid #00000026; box-shadow: inset 0 2px 4px rgba(0,0,0,.06); }
+.dt-name, .dt-corner { background: #F3EDE6; box-shadow: 6px 0 8px -6px rgba(0,0,0,.18); }
+.day-table td { border-bottom-color: #0000001a; }
+.dt-dot.empty { border-color: #00000030; }
+.dt-chip.empty { color: #00000040 !important; }
+.day-table td.is-today, .day-table th.is-today { background: rgba(37,211,102,.12); }
+.reset-zone { border-top-color: #0000001a; }
+.or::before, .or::after { background: #0000001f; }
+.spin-bar { background: linear-gradient(180deg, transparent, rgba(236,229,221,.96) 30%) !important; }
+.modal-backdrop { background: rgba(17, 27, 33, 0.55); }
+.rule { background: #FFFFFFcc !important; border-color: #0000001a !important; }
+
+/* ===================== Green page #25D366, light habit buttons that turn red ===================== */
+:root { --page: #25D366; --red: #E53935; }
+html, body { background: var(--page); }
+/* Sparser wheat: the same thin lines spread over a larger tile */
+.bg-texture { background-color: var(--page); background-size: 640px 640px; opacity: 1; }
+.spin-bar { background: linear-gradient(180deg, transparent, rgba(37,211,102,.96) 30%) !important; }
+::placeholder { color: rgba(17, 27, 33, 0.45) !important; }
+
+/* Habit buttons: #F7F5F0, dark text */
+.habit-btn {
+  background: linear-gradient(180deg, #FFFFFF, #F7F5F0 60%, #ECE8DF);
+  border: 1px solid #0000001f;
+  box-shadow: 0 5px 0 #B9B3A6, 0 10px 18px rgba(17,27,33,.2), inset 0 1px 0 #ffffff;
+}
+.habit-btn, .habit-btn * { color: #111B21 !important; }
+.habit-btn .check { background: #FFFFFF; border: 2px solid #111B2155; box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+.habit-btn:not(.active) .check { color: transparent !important; }
+/* Pressed: red button, red check box */
+.habit-btn.active {
+  background: linear-gradient(180deg, #FF5A55, var(--red) 60%, #CC2F2C);
+  border-color: #9E1F1C;
+  box-shadow: 0 1px 0 #8A1A18, 0 0 0 2px #B71C1C, 0 0 14px -4px var(--red), inset 0 2px 6px rgba(0,0,0,.25);
+}
+.habit-btn.active .check { background: #B71C1C; border-color: #FFFFFF; color: #FFFFFF !important; box-shadow: 0 0 6px rgba(0,0,0,.25); }
+.habit-btn, .habit-btn *, .habit-btn span { text-shadow: none !important; filter: none !important; }
+
+/* ==== D: "Gün doğumu" – minimal, breathing ==== */
+:root { --page:#0E0B1A; --reel-in:#16121F; --rim:#FFB547; --dot:#FFB547; --amber:#FFB547; --sun:#FF7A45; --ink:#F6EFE6; }
+html, body { background:#0E0B1A !important; }
+.bg-texture { background-image:none !important; opacity:1 !important;
+  background:
+    radial-gradient(60vmax 60vmax at 50% 108%, rgba(255,122,69,.30), rgba(255,181,71,.10) 45%, transparent 70%),
+    linear-gradient(180deg, #0E0B1A 0%, #17111F 55%, #2A1527 100%) !important; }
+.bg-texture::after { content:""; position:absolute; left:50%; top:34vh; width:120vmin; height:120vmin; transform:translate(-50%,-50%);
+  border-radius:50%; background: radial-gradient(circle, rgba(255,181,71,.16), rgba(255,181,71,.05) 40%, transparent 65%);
+  animation: breathe 6s ease-in-out infinite; pointer-events:none; }
+@keyframes breathe { 0%,100% { transform:translate(-50%,-50%) scale(.82); opacity:.55 } 50% { transform:translate(-50%,-50%) scale(1.06); opacity:1 } }
+body, body * { color: var(--ink) !important; text-shadow:none !important; }
+.brand span { color: var(--amber) !important; }
+.kicker { letter-spacing:.35em; opacity:.85; }
+.spin-bar { background: linear-gradient(180deg, transparent, rgba(30,18,32,.96) 35%) !important; }
+.reel-window, .reel-window * { color:#FFF6EA !important; }
+.reel-window { background: linear-gradient(180deg, #1B1626, #120F1A) !important; }
+.reel, .reel.landed.win { border:1px solid rgba(255,181,71,.55) !important; box-shadow: 0 0 0 1px rgba(0,0,0,.6) inset, 0 18px 40px -12px rgba(255,122,69,.35), 0 10px 22px rgba(0,0,0,.5) !important; }
+.reel.landed.win { border-color: var(--amber) !important; box-shadow: 0 0 22px rgba(255,181,71,.55), 0 10px 22px rgba(0,0,0,.5) !important; }
+.reel-dots i { background: rgba(255,255,255,.12) !important; box-shadow:none !important; }
+.reel-dots i.on { background: var(--amber) !important; box-shadow: 0 0 8px rgba(255,181,71,.8) !important; }
+.btn, .icon-btn, .header-auth-btn { background: linear-gradient(135deg, #FFC56B, #FF8A4C) !important; border:none !important; box-shadow: 0 10px 24px -8px rgba(255,122,69,.6) !important; }
+.btn, .btn *, .icon-btn, .header-auth-btn { color:#1A0F14 !important; }
+.icon-btn, .header-auth-btn { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; box-shadow:none !important; }
+.icon-btn, .header-auth-btn { color: var(--ink) !important; }
+.habit-btn { background: rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.10) !important; box-shadow:none !important; }
+.habit-btn, .habit-btn * { color: var(--ink) !important; }
+.habit-btn .check { background:transparent !important; border:1.5px solid rgba(255,255,255,.28) !important; border-radius:50% !important; box-shadow:none !important; }
+.habit-btn:not(.active) .check { color:transparent !important; }
+.habit-btn.active { background: rgba(255,181,71,.12) !important; border-color: rgba(255,181,71,.7) !important; box-shadow: 0 0 18px -6px rgba(255,181,71,.6) !important; }
+.habit-btn.active .check { background: var(--amber) !important; border-color: var(--amber) !important; color:#1A0F14 !important; }
+.card, .modal-card, .dt-wrap { background: rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.10) !important; box-shadow:none !important; }
+input { background: rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.14) !important; }
+.dt-name { background:#17111F !important; }
+@media (prefers-reduced-motion: reduce) { .bg-texture::after { animation:none; } }
+::placeholder { color: rgba(246,239,230,.4) !important; }
+.day-table td.is-today, .day-table th.is-today { background: rgba(255,181,71,.10) !important; }
+.dt-dot.empty, .day-table .empty { border-color: rgba(255,255,255,.14) !important; }
