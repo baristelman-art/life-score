@@ -472,3 +472,16 @@ body, body * { color: var(--snow) !important; }
 .habit-btn.active .check { background: var(--rim); border-color: var(--rim); color: #10109A !important; box-shadow: 0 0 8px var(--rim); }
 .btn, .btn *, .icon-btn, .header-auth-btn { color: #1A1440 !important; text-shadow: none !important; }
 .btn-danger, .btn-danger * { color: #1b0d07 !important; }
+
+/* ---------- Update: reel interior + habit buttons #25D366, white dots ---------- */
+:root { --reel-in: #25D366; --dot: #FFFAFA; }
+.habit-btn {
+  background: linear-gradient(180deg, #4BE283, #25D366 55%, #1EB457);
+  box-shadow: 0 5px 0 #0F6B32, 0 10px 18px rgba(0,0,0,.35), inset 0 1px 0 #ffffff55;
+}
+.habit-btn .check { background: rgba(0,60,25,.45); }
+.habit-btn.active { background: linear-gradient(180deg, #179C4A, #12803C); box-shadow: 0 1px 0 #0F6B32, 0 0 0 2px var(--rim), 0 0 14px -2px var(--rim), inset 0 2px 6px rgba(0,0,0,.35); }
+.habit-btn.active .check { color: #0F6B32 !important; }
+.reel-window .reel-name, .reel-window .word, .habit-btn span:first-child { text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px rgba(0,0,0,.7) !important; }
+.reel-dots i { background: rgba(0,50,20,.45); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.reel-dots i.on { background: var(--dot); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 8px rgba(255,255,255,.9); }
