@@ -83,6 +83,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 
   <!-- ===== Hero: always-spinning teaser reels ===== -->
   <section class="hero" id="hero">
+    <div id="challengeSlot"></div>
     <p class="kicker">The freedom slot</p>
     <div id="teaserBank"></div>
     <p class="teaser-caption">not your reels yet — spin your own below</p>
@@ -93,6 +94,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 
   <!-- ===== Today's check-in ===== -->
   <section class="section" id="picker">
+    <div class="card hidden" id="statsBox" style="margin-bottom:1.4rem;"></div>
     <div class="picker-head">
       <h2>What showed up in the last 24 hours?</h2>
       <p class="muted">Be honest — it's only for you.</p>
@@ -121,6 +123,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       <div class="card hidden" id="savedCard">
         <h2>Today is saved ✓</h2>
         <p class="muted">Logged in as <b id="savedEmail"></b>. Come back tomorrow and spin again — here is your pattern so far.</p>
+        <div id="savedStats" class="hidden" style="margin:1rem 0 1.2rem;"></div>
         <div id="myDays"></div>
         <p style="margin-top:1.2rem;"><a class="btn btn-ghost" href="history.html">Open my days</a></p>
       </div>
@@ -175,7 +178,12 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 
 </main>
 
-<footer>Life Score — what we don't quit, we choose</footer>
+<footer>
+  <p>Life Score — what we don't quit, we choose</p>
+  <p class="fine">Life Score is a self-awareness tool, not medical, mental-health or addiction treatment.
+  Gambling feeling out of control? Call <a href="tel:18004262537">1-800-GAMBLER</a>.
+  Alcohol or drugs? SAMHSA National Helpline: <a href="tel:18006624357">1-800-662-4357</a> — free, confidential, 24/7.</p>
+</footer>
 
 <script src="lifescore.js"></script>
 <script>
@@ -200,6 +208,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
   else window.addEventListener('load', () => setTimeout(sbReady, 0));
 
   Sound.setMuted(Sound.muted);
+  document.getElementById('challengeSlot').innerHTML = challengeBannerHtml();
 
   // ---------- Teaser reels: spin forever, gently ----------
   const teaser = createReelBank(document.getElementById('teaserBank'), { quiet: true });
@@ -234,7 +243,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
   list.innerHTML = FREEDOMS.map(f => `
     <div class="freedom-group" style="--c:${f.color}">
       <p class="freedom-title"><span>${f.emoji}</span><span>${f.label}</span></p>
-      ${f.items.map(n => `<button class="habit-btn" style="--c:${f.color}" data-name="${n}"><span>${n}</span><span class="check">✓</span></button>`).join('')}
+      ${f.items.map(n => `<button class="habit-btn" style="--c:${f.color}" data-name="${n}"><span class="habit-name">${n}<small class="free-badge"></small></span><span class="check">✓</span></button>`).join('')}
     </div>`).join('');
   list.addEventListener('click', e => {
     const b = e.target.closest('.habit-btn');
@@ -295,10 +304,9 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       Sound.jackpot();
       return;
     }
-    const excellent = FREEDOMS.filter(f => today[f.key].index === 4).length;
     const word = RATINGS[today.total.index];
     banner.className = 'result-banner';
-    banner.innerHTML = `<p class="rb-big">Today: ${word}</p><p class="rb-small">${excellent} of 5 freedoms Excellent. Tomorrow is a new spin.</p>`;
+    banner.innerHTML = `<p class="rb-big">Today: ${word}</p><p class="rb-small">${resultLine(today)}</p>`;
   }
 
   function backToPicker() {
@@ -327,6 +335,9 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     setHeaderAuth(true);
     try {
       const rows = await fetchReports(user.id);
+      const stats = computeStats(rows, restartDateOf(user));
+      renderStats(document.getElementById('savedStats'), stats);
+      applyFreeBadges(list, stats);
       renderDayTable(document.getElementById('myDays'), rows, restartDateOf(user), 14);
     } catch (e) {
       document.getElementById('myDays').innerHTML = '<p class="table-empty">Your days could not be loaded right now.</p>';
@@ -436,6 +447,12 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       await sbReady();
       const { data } = await supabaseClient.auth.getSession();
       setHeaderAuth(!!data.session);
+      if (data.session) {
+        const user = data.session.user;
+        const stats = computeStats(await fetchReports(user.id), restartDateOf(user));
+        renderStats(document.getElementById('statsBox'), stats);
+        applyFreeBadges(list, stats);
+      }
     } catch (e) { /* stay on "Log in" */ }
   })();
 </script>

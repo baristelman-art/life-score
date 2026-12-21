@@ -12,14 +12,23 @@ const FREEDOMS = [
   { key: 'mental',    short: 'Mental',    label: 'Be Mentally Free',    emoji: '🧠', color: '#3FA9FF',
     items: ['Overthinking about others', 'Overvaluing material things', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
   { key: 'financial', short: 'Financial', label: 'Be Financially Free', emoji: '💰', color: '#FFD23F',
-    items: ['Lack of focus at work', 'Neglecting self-development', 'Unnecessary spending', 'Gambling'] },
+    items: ['Lack of focus at work', 'Neglecting self-development', 'Impulse spending', 'Sports betting & gambling'] },
   { key: 'physical',  short: 'Physical',  label: 'Be Physically Free',  emoji: '💪', color: '#39FF88',
-    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Smoking, alcohol, or drugs', 'Poor posture'] },
+    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Smoking or vaping', 'Alcohol or drugs', 'Poor posture'] },
   { key: 'time',      short: 'Time',      label: 'Be Time-Free',        emoji: '⏳', color: '#B45CFF',
-    items: ['Mindless living', 'Procrastination', 'Excessive gaming', 'Wasting time on TV and the internet'] },
+    items: ['Mindless living', 'Procrastination', 'Doomscrolling', 'Binge-watching', 'Excessive gaming', 'Late-night screen time'] },
   { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#22F0E6',
-    items: ['Prejudice', 'Gossiping', 'Lack of boundaries', 'Talking too much', 'Inability to say no'] }
+    items: ['Prejudice', 'Gossiping', 'People-pleasing', 'Lack of boundaries', 'Talking too much'] }
 ];
+
+// Older habit names, so days saved before the rename still show up.
+const HABIT_ALIASES = {
+  'Unnecessary spending': ['Impulse spending'],
+  'Gambling': ['Sports betting & gambling'],
+  'Smoking, alcohol, or drugs': ['Smoking or vaping', 'Alcohol or drugs'],
+  'Wasting time on TV and the internet': ['Doomscrolling', 'Binge-watching'],
+  'Inability to say no': ['People-pleasing']
+};
 
 // The sixth reel: all five together.
 const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐', color: '#FF4FD8' };
@@ -74,7 +83,11 @@ function localDateStr(d) {
 
 function habitNamesFromRow(row) {
   const valid = new Set(ALL_HABITS);
-  return [...new Set((row && row.habits || []).map(h => h && h.name).filter(n => valid.has(n)))];
+  const names = (row && row.habits || []).flatMap(h => {
+    const n = h && h.name;
+    return HABIT_ALIASES[n] || [n];
+  });
+  return [...new Set(names.filter(n => valid.has(n)))];
 }
 
 // One row per calendar day (latest wins), oldest first; optionally only from sinceDateStr on.
@@ -413,4 +426,128 @@ async function fetchReports(userId) {
     .order('created_at', { ascending: true });
   if (error) throw new Error('Could not load your days: ' + error.message);
   return data || [];
+}
+
+/* ======================================================================
+   Streaks and clean-day counters
+   ----------------------------------------------------------------------
+   The streak counts days you logged — good days and bad days alike —
+   so being honest never breaks it. Clean days count calendar days
+   since a habit last showed up (or since your first log).
+   ====================================================================== */
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+}
+
+function computeStats(rows, sinceDateStr) {
+  const days = rowsByDay(rows, sinceDateStr);
+  const todayStr = localDateStr();
+  const logged = new Set(days.map(d => d.day));
+  const loggedToday = logged.has(todayStr);
+
+  let streak = 0;
+  let cursor = loggedToday ? todayStr : addDaysStr(todayStr, -1);
+  while (logged.has(cursor)) { streak++; cursor = addDaysStr(cursor, -1); }
+
+  let best = 0, run = 0, prev = null;
+  days.forEach(({ day }) => {
+    run = prev && daysBetween(prev, day) === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = day;
+  });
+
+  const marksByDay = days.map(d => ({ day: d.day, names: new Set(habitNamesFromRow(d.row)) }));
+  const jackpots = marksByDay.filter(d => rateDay(d.names).total.jackpot).length;
+
+  const clean = {};
+  const slipped = new Set();
+  marksByDay.forEach(d => d.names.forEach(n => slipped.add(n)));
+  if (days.length) {
+    const first = days[0].day, last = days[days.length - 1].day;
+    ALL_HABITS.forEach(n => {
+      let lastSlip = null;
+      marksByDay.forEach(d => { if (d.names.has(n)) lastSlip = d.day; });
+      clean[n] = lastSlip ? daysBetween(lastSlip, last) : daysBetween(first, last) + 1;
+    });
+  }
+  return { streak, best: Math.max(best, streak), loggedToday, jackpots, clean, slipped, totalDays: days.length };
+}
+
+function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+
+function renderStats(containerEl, stats) {
+  if (!containerEl) return;
+  if (!stats || !stats.totalDays) { containerEl.innerHTML = ''; containerEl.classList.add('hidden'); return; }
+  let note;
+  if (stats.loggedToday) note = 'Logged today — your streak is safe. Bad days count too: honesty keeps it alive.';
+  else if (stats.streak > 0) note = `Spin today to keep your 🔥 ${stats.streak}-day streak going.`;
+  else note = 'Start a new streak today. Every honest day counts — good or bad.';
+
+  // Comeback runs: habits that showed up before and are clean again — the ones that matter.
+  const top = Object.entries(stats.clean).filter(([n, d]) => d >= 1 && stats.slipped.has(n)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  containerEl.innerHTML = `
+    <div class="stats-strip">
+      <div class="stat"><b>🔥 ${stats.streak}</b><span>day streak</span></div>
+      <div class="stat"><b>🏆 ${stats.best}</b><span>best streak</span></div>
+      <div class="stat"><b>🎰 ${stats.jackpots}</b><span>${stats.jackpots === 1 ? 'jackpot' : 'jackpots'}</span></div>
+    </div>
+    <p class="stats-note">${note}</p>
+    ${top.length ? `<div class="free-runs">${top.map(([n, d]) => `<span class="free-run"><b>${d}d</b> free of ${n.toLowerCase()}</span>`).join('')}</div>` : ''}`;
+  containerEl.classList.remove('hidden');
+}
+
+// Every habit with its clean-day count, grouped by freedom (My days page).
+function renderCleanList(containerEl, stats) {
+  if (!containerEl) return;
+  if (!stats || !stats.totalDays) { containerEl.innerHTML = '<p class="table-empty">Spin a few days and your clean-day counters show up here.</p>'; return; }
+  containerEl.innerHTML = FREEDOMS.map(f => `
+    <div class="clean-group">
+      <p class="clean-title">${f.emoji} ${f.label}</p>
+      ${f.items.map(n => {
+        const d = stats.clean[n] || 0;
+        return `<div class="clean-row"><span>${n}</span><b class="${d ? 'on' : 'zero'}">${d ? plural(d, 'day') + ' free' : 'showed up last'}</b></div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+// Small "12d free" badge on each habit button.
+function applyFreeBadges(listEl, stats) {
+  if (!listEl) return;
+  listEl.querySelectorAll('.habit-btn').forEach(b => {
+    const d = stats && stats.clean ? stats.clean[b.dataset.name] : 0;
+    let badge = b.querySelector('.free-badge');
+    if (!badge) return;
+    badge.textContent = d >= 1 ? `${d}d free` : '';
+  });
+}
+
+// A kind word under the result — never shame, always a next step.
+function resultLine(today) {
+  const excellent = FREEDOMS.filter(f => today[f.key].index === 4).length;
+  const i = today.total.index;
+  if (i >= 3) return `Strong day — ${excellent} of 5 freedoms Excellent. Keep the momentum.`;
+  if (i === 2) return `Solid. ${excellent} of 5 freedoms Excellent. You showed up and told the truth — that's how change starts.`;
+  return 'Rough day? You still showed up. Honesty keeps your streak alive — tomorrow is a new spin.';
+}
+
+/* ======================================================================
+   New Year Freedom Challenge — 30 days from Jan 1
+   ====================================================================== */
+
+const CHALLENGE = { start: '2027-01-01', days: 30, name: 'New Year Freedom Challenge' };
+function challengeState() {
+  const t = localDateStr();
+  const diff = daysBetween(CHALLENGE.start, t);
+  if (diff < 0) return { phase: 'soon', daysLeft: -diff };
+  if (diff < CHALLENGE.days) return { phase: 'on', day: diff + 1 };
+  return null;
+}
+function challengeBannerHtml() {
+  const s = challengeState();
+  if (!s) return '';
+  const text = s.phase === 'soon'
+    ? `🎆 <b>New Year Challenge</b> · starts in ${plural(s.daysLeft, 'day')}`
+    : `🎆 <b>Day ${s.day} of ${CHALLENGE.days}</b> · New Year Challenge`;
+  return `<a class="challenge-banner" href="challenge.html">${text} <span aria-hidden="true">→</span></a>`;
 }

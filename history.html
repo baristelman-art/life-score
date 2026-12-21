@@ -102,6 +102,13 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     <div class="card" style="margin-top:1.4rem;" id="todayCard"></div>
 
     <div class="card">
+      <h2>Your freedom stats</h2>
+      <div id="statsStrip"></div>
+      <h3 class="clean-head">Days free, habit by habit</h3>
+      <div id="cleanList"></div>
+    </div>
+
+    <div class="card">
       <h2>Your pattern</h2>
       <p class="muted" style="font-size:0.9rem;">Recent days, today and the next 20 days to fill in. Swipe sideways to see more.</p>
       <div id="dayTable"></div>
@@ -140,7 +147,12 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
   </div>
 </div>
 
-<footer>Life Score — what we don't quit, we choose</footer>
+<footer>
+  <p>Life Score — what we don't quit, we choose</p>
+  <p class="fine">Life Score is a self-awareness tool, not medical, mental-health or addiction treatment.
+  Gambling feeling out of control? Call <a href="tel:18004262537">1-800-GAMBLER</a>.
+  Alcohol or drugs? SAMHSA National Helpline: <a href="tel:18006624357">1-800-662-4357</a> — free, confidential, 24/7.</p>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -248,6 +260,9 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       card.innerHTML = `<div class="cta-row"><p>You haven't spun today.</p><a class="btn btn-gold" href="index.html#picker">🎰 Spin today's reels</a></div>`;
     }
 
+    const stats = computeStats(rows, since);
+    renderStats(document.getElementById('statsStrip'), stats);
+    renderCleanList(document.getElementById('cleanList'), stats);
     renderDayTable(document.getElementById('dayTable'), rows, since, 14);
   }
 

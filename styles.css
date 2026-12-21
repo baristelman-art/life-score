@@ -633,3 +633,32 @@ input { background: rgba(255,255,255,.05) !important; border:1px solid rgba(255,
 ::placeholder { color: rgba(246,239,230,.4) !important; }
 .day-table td.is-today, .day-table th.is-today { background: rgba(255,181,71,.10) !important; }
 .dt-dot.empty, .day-table .empty { border-color: rgba(255,255,255,.14) !important; }
+
+/* ===================== Streaks, days-free, challenge, footer ===================== */
+.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.stat { text-align: center; padding: .75rem .4rem; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); }
+.stat b { display: block; font-size: 1.45rem; font-weight: 700; }
+.stat span { font-size: .78rem; opacity: .7; }
+.stats-note { margin: .8rem 0 0; font-size: .9rem; opacity: .85; text-align: center; }
+.free-runs { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; margin-top: .8rem; }
+.free-run { font-size: .8rem; padding: .35rem .65rem; border-radius: 999px; background: rgba(255,181,71,.10); border: 1px solid rgba(255,181,71,.35); }
+.free-run b { color: #FFB547 !important; }
+.habit-name { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; text-align: left; }
+.free-badge { font-size: .72rem; font-weight: 600; color: #FFB547 !important; letter-spacing: .02em; }
+.free-badge:empty { display: none; }
+.habit-btn.active .free-badge { opacity: .45; text-decoration: line-through; }
+.clean-head { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+.clean-group { margin-top: .9rem; }
+.clean-title { font-weight: 700; margin: 0 0 .3rem; }
+.clean-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid rgba(255,255,255,.07); font-size: .92rem; }
+.clean-row b.on { color: #FFB547 !important; white-space: nowrap; }
+.clean-row b.zero { opacity: .5; font-weight: 500; white-space: nowrap; }
+.challenge-banner { display: inline-flex; gap: .4rem; align-items: center; margin: .2rem auto 1rem; padding: .5rem .95rem; border-radius: 999px;
+  font-size: .85rem; text-decoration: none; background: rgba(255,181,71,.10); border: 1px solid rgba(255,181,71,.45); }
+.challenge-banner:hover { background: rgba(255,181,71,.18); }
+footer { text-align: center; padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom)); font-size: .85rem; }
+footer p { margin: 0 auto .5rem; max-width: 60ch; }
+footer .fine { font-size: .74rem; opacity: .6; line-height: 1.5; }
+footer a { text-decoration: underline; }
+a.header-auth-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.challenge-banner { display: inline-block; white-space: nowrap; font-size: .8rem; padding: .42rem .9rem; margin: 0 auto .7rem; }
