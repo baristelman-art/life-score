@@ -1076,9 +1076,9 @@ async function renderEmailSettings(containerEl, user) {
    ====================================================================== */
 
 const PREMIUM = {
-  monthly: 'https://buy.stripe.com/test_7sY3cudMBctwdFjaoW5ZC00',   // $6.99 / month, 7-day trial (TEST)
-  yearly: 'https://buy.stripe.com/test_eVqeVcfUJ3X09p30Om5ZC01',    // $39.99 / year, 7-day trial (TEST)
-  portal: 'https://billing.stripe.com/p/login/test_7sY3cudMBctwdFjaoW5ZC00',    // customer portal login (TEST)
+  monthly: 'https://buy.stripe.com/7sY8wO2YL25gaDlcT1cV200',   // $6.99 / month, 7-day trial (LIVE)
+  yearly: 'https://buy.stripe.com/3cI6oG2YL5hs5j106fcV201',    // $39.99 / year, 7-day trial (LIVE)
+  portal: 'https://billing.stripe.com/p/login/7sY8wO2YL25gaDlcT1cV200',    // customer portal login (LIVE)
   priceMonthly: '$6.99', priceYearly: '$39.99', yearlyPerMonth: '$3.33', trialDays: 7
 };
 const FREE_HISTORY_DAYS = 7;
