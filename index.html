@@ -117,6 +117,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     </div>
     <div id="resultBank"></div>
     <div class="result-banner" id="resultBanner"></div>
+    <div id="insightSlot"></div>
     <div class="result-actions"><button class="link-btn" onclick="backToPicker()">← Change my answers</button></div>
 
     <div id="afterSpin" class="hidden" style="margin-top:1.6rem;">
@@ -288,6 +289,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     document.getElementById('result').classList.remove('hidden');
     document.getElementById('afterSpin').classList.add('hidden');
     document.getElementById('resultBanner').innerHTML = '';
+    document.getElementById('insightSlot').innerHTML = '';
     window.scrollTo(0, 0);
 
     const bankEl = document.getElementById('resultBank');
@@ -302,6 +304,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     await resultBank.spinAll(results, texts);
     spinning = false;
     showBanner();
+    document.getElementById('insightSlot').innerHTML = insightHtml(marked);
     document.getElementById('afterSpin').classList.remove('hidden');
     afterSpin();
   }

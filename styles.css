@@ -707,3 +707,11 @@ a.header-auth-btn { text-decoration: none; display: inline-flex; align-items: ce
 .modal-backdrop { position: fixed !important; inset: 0 !important; z-index: 100 !important; }
 .cfg-card { padding: 1.3rem 1.1rem !important; border-radius: 20px !important; }
 .dt-corner { background: #17111F !important; }
+
+/* Today's insight card */
+.insight-card { max-width: 560px; margin: 1.2rem auto 0; padding: 1.1rem 1.2rem; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,181,71,.10), rgba(255,181,71,.03)); border: 1px solid rgba(255,181,71,.35); text-align: left; }
+.ic-tag { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: #FFB547 !important; }
+.ic-why { margin: 0; font-family: 'Fraunces', serif; font-size: 1.12rem; line-height: 1.45; }
+.ic-try { margin: .75rem 0 0; font-size: .93rem; line-height: 1.5; opacity: .9; }
+.ic-try b { color: #FFB547 !important; }

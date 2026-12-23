@@ -778,3 +778,75 @@ function openCustomizer() {
   msg(''); render();
   modal.classList.remove('hidden');
 }
+
+/* ======================================================================
+   Today's insight — one short "why it happens + try tomorrow" card
+   ----------------------------------------------------------------------
+   Plain, kind, practical. Not medical advice.
+   ====================================================================== */
+
+const INSIGHTS = {
+  'Overthinking about others': ['Replaying what others think feels like problem-solving, but your brain is mostly guessing — and guessing keeps the loop running.', 'When it starts, ask: "Is this mine to fix?" If not, name one thing that is, and do that instead.'],
+  'Comparing myself to others': ['Comparison measures your behind-the-scenes against everyone else\'s highlight reel. It\'s never a fair fight.', 'Compare yourself to who you were 30 days ago — and write one thing that\'s better.'],
+  'Negative self-talk': ['The voice that criticizes you is usually trying to protect you — it just uses the worst possible words.', 'Catch one harsh thought and rewrite it the way you\'d say it to a friend.'],
+  'Dwelling on the past': ['Your mind returns to old moments because it wants a different ending. It can\'t get one — but you can get a lesson.', 'Write the lesson in one sentence. Then close the file.'],
+  'Worrying about the future': ['Worry feels like preparing, but it\'s rehearsing pain you may never meet.', 'Set a 10-minute "worry window" tomorrow. Outside of it, write the worry down and save it for later.'],
+  'Constant complaining': ['Complaining gives a quick sense of relief and connection — then leaves you feeling more stuck.', 'Every time you complain tomorrow, add one thing you can actually do about it.'],
+  'Lack of focus at work': ['Focus isn\'t a personality trait — it\'s mostly what\'s in front of you. Every notification is a tiny withdrawal.', 'Pick your one most important task and give it 25 phone-free minutes first thing.'],
+  'Skipped learning anything new': ['Growth compounds quietly. Ten minutes a day is 60 hours a year — a whole new skill.', 'Swap one scroll session for 10 minutes of a book, course or podcast you chose on purpose.'],
+  'Impulse spending': ['The buzz comes from clicking "buy", not from owning it. That\'s why it fades so fast.', 'Use the 48-hour rule: leave it in the cart for two days. Most things lose their pull.'],
+  'Buying things to feel better': ['Shopping can numb a feeling for an hour — the feeling is still there when the package arrives.', 'Before you buy, name the feeling. Then ask what that feeling actually needs.'],
+  'Sports betting & gambling': ['Near-misses and "almost won" moments light up the brain like real wins — that\'s what makes it so hard to stop.', 'Remove one app or set a deposit limit tonight. If it feels out of control, 1-800-GAMBLER is free and confidential.'],
+  'Sedentary lifestyle': ['Your body is built to move every hour. Long sitting drains energy more than tiredness does.', 'Set a reminder: stand up and walk for 3 minutes every hour tomorrow.'],
+  'Overeating': ['Fullness signals take about 20 minutes to reach your brain — fast eating outruns them.', 'Put your fork down between bites at one meal tomorrow and notice when you\'re actually satisfied.'],
+  'Eating junk food': ['Junk food is engineered to hit a "bliss point" that whole foods can\'t match — it\'s not a willpower problem.', 'Don\'t ban anything. Just add one real-food snack you actually like to your day.'],
+  'Sugar & soda': ['A sugar spike brings a crash two hours later — and the crash asks for more sugar.', 'Swap one soda for sparkling water with fruit tomorrow.'],
+  'Smoking or vaping': ['Cravings peak and pass in about 3–5 minutes. You only have to outlast one wave at a time.', 'When a craving hits, delay 5 minutes and drink a glass of water. Free help: 1-800-QUIT-NOW.'],
+  'Alcohol or drugs': ['Substances borrow tomorrow\'s energy and mood to pay for tonight\'s relief.', 'Plan tomorrow evening in advance — what you\'ll drink and do instead. Free help: SAMHSA 1-800-662-4357.'],
+  'Poor posture': ['Slouching compresses your breathing and can make you feel more tired and less confident.', 'Every time you unlock your phone tomorrow, roll your shoulders back once.'],
+  'Procrastination': ['Procrastination is about avoiding a feeling, not the task — boredom, fear of doing it badly, or not knowing where to start.', 'Shrink the task until it\'s silly-small: "open the document" counts. Start there.'],
+  'Doomscrolling': ['Feeds are designed with no bottom so there\'s never a natural place to stop. Your brain keeps looking for the next "reward".', 'Move your most-scrolled app off your home screen tomorrow. One extra tap breaks the autopilot.'],
+  'Binge-watching': ['Autoplay removes the decision to stop — and decisions are where your choice lives.', 'Turn off autoplay and decide the number of episodes before you start.'],
+  'Excessive gaming': ['Games give clear goals and instant progress — things real life rarely offers, which is why they pull so hard.', 'Set an end time before you start and put a real-life "level" next to it — one thing to finish after.'],
+  'Late-night screen time': ['Late screens push your sleep later and make tomorrow harder in every other freedom.', 'Charge your phone outside the bedroom tonight — or at least across the room.'],
+  'Judging others': ['Quick judgments save the brain effort, but they shrink your world and your relationships.', 'Next time you judge someone, think of one reason they might be doing their best.'],
+  'Gossiping': ['Gossip creates a quick bond — but people quietly wonder what you say about them.', 'When the conversation turns, ask a question about something you both care about instead.'],
+  'People-pleasing': ['Saying yes to everyone often means saying no to yourself. Resentment is the bill that arrives later.', 'Tomorrow, try "Let me check and get back to you" before any yes.'],
+  'Lack of boundaries': ['Boundaries aren\'t walls — they\'re instructions for how people can stay close to you.', 'Pick one small boundary and say it calmly, without a long explanation.'],
+  'Talking too much': ['Talking fills silence, but listening is what makes people feel close to you.', 'In one conversation tomorrow, ask a question and let the silence after the answer last a few seconds.'],
+  'Isolating myself': ['Pulling away feels safe in the moment, but loneliness grows in the quiet.', 'Send one message to someone you like — no reason needed. "Thought of you" is enough.']
+};
+
+const CLEAN_INSIGHTS = [
+  ['Clean days build trust with yourself. Every one is proof you can do what you say.', 'Notice what made today work — and do that again tomorrow.'],
+  ['Habits change in the boring middle, not on dramatic days. Today counts.', 'Keep tomorrow simple: same time, same check-in.'],
+  ['Your brain learns from repetition, not intensity. One more day like this rewires a little more.', 'Tell one person about your streak — saying it out loud makes it stick.'],
+  ['Freedom isn\'t never being tempted. It\'s choosing, again and again.', 'Write down the hardest moment today and how you got through it.']
+];
+
+// Picks the card for today: a marked habit (rotating day by day) or a clean-day card.
+function pickInsight(markedNames) {
+  const dayNum = Math.floor(Date.now() / 86400000);
+  const names = [...(markedNames || [])];
+  if (names.length) {
+    const name = names[dayNum % names.length];
+    const f = FREEDOMS.find(fr => fr.items.includes(name));
+    const known = INSIGHTS[name];
+    return {
+      tag: `${f ? f.emoji : '💡'} Today's insight · ${name}`,
+      why: known ? known[0] : 'A habit that keeps showing up usually meets a real need — rest, comfort, connection or a break.',
+      tip: known ? known[1] : 'Ask what this habit gives you, and find one smaller way to get that tomorrow.'
+    };
+  }
+  const c = CLEAN_INSIGHTS[dayNum % CLEAN_INSIGHTS.length];
+  return { tag: '✨ Today\'s insight · A clean day', why: c[0], tip: c[1] };
+}
+
+function insightHtml(markedNames) {
+  const i = pickInsight(markedNames);
+  return `<div class="insight-card">
+    <p class="ic-tag">${i.tag}</p>
+    <p class="ic-why">${i.why}</p>
+    <p class="ic-try"><b>Try this:</b> ${i.tip}</p>
+  </div>`;
+}
