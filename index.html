@@ -98,10 +98,12 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     <div class="picker-head">
       <h2>What showed up in the last 24 hours?</h2>
       <p class="muted">Be honest — it's only for you.</p>
+      <button class="link-btn customize-link" onclick="openCustomizer()">✎ Customize my list</button>
     </div>
     <div style="margin-top:1.3rem;"><button class="btn btn-gold btn-big" onclick="spinClean()">✨ Nothing today — spin</button></div>
     <p class="or">or mark what showed up</p>
     <div id="habitList"></div>
+    <p style="text-align:center;margin-top:.4rem;"><button class="link-btn customize-link" onclick="openCustomizer()">✎ Add or remove habits</button></p>
     <div class="spin-bar">
       <p class="count"><b id="markCount">0</b> marked</p>
       <button class="btn btn-big" id="spinBtn" onclick="startSpin()">🎰 Spin my reels</button>
@@ -130,8 +132,15 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 
       <!-- Guest: join -->
       <div class="card" id="joinCard">
-        <h2>Save today &amp; keep playing</h2>
-        <p class="muted">Join free and every spin is saved. Come back each day and watch your pattern, day by day — red where a habit showed up, green where you stayed free. Skip it and today's spin is gone.</p>
+        <h2>Here's how your days will look</h2>
+        <p class="muted">Today is kept <b>on this phone only</b>. Come back tomorrow and your streak, your days-free counters and your pattern keep growing — <b>but clear your browser or switch phones and it's all gone.</b></p>
+        <div id="guestStats" class="hidden" style="margin:1.1rem 0 .4rem;"></div>
+        <div id="guestDays"></div>
+        <p style="text-align:center;margin:.6rem 0 0;"><a class="link-btn" href="history.html">See how “My days” works →</a></p>
+        <div class="join-push">
+          <p class="join-title">🔒 Join free to keep every day</p>
+          <p class="muted" style="font-size:.9rem;">Your streak, your counters and your list — saved to your account and on every device. Takes 10 seconds.</p>
+        </div>
 
         <div class="form" id="loginStep">
           <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
@@ -161,7 +170,8 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       <!-- Guest who skipped -->
       <div class="card hidden" id="skippedCard">
         <h2>No problem</h2>
-        <p class="muted">Nothing was saved. Spin again any day — join whenever you want to keep your days.</p>
+        <p class="muted">Today stays on this phone for now. Spin again tomorrow — and join whenever you want to keep your days for good.</p>
+        <p style="margin-top:.8rem;"><a class="btn btn-ghost" href="history.html">See my days</a></p>
       </div>
     </div>
   </section>
@@ -223,12 +233,13 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       const bank = document.getElementById('teaserBank');
       bank.classList.remove('jackpot');
       const jackpot = cycle % 4 === 0;
-      const res = jackpot ? [4, 4, 4, 4, 4, 4] : REELS.map((r, i) => i === 5 ? 2 : randomIndex());
+      const last = REELS.length - 1;
+      const res = jackpot ? REELS.map(() => 4) : REELS.map(() => randomIndex());
       if (!jackpot) {
-        const share = res.slice(0, 5).reduce((s, x) => s + x, 0) / 20;
-        res[5] = Math.min(3, ratingIndexFromShare(share));
+        const share = res.slice(0, last).reduce((s, x) => s + x, 0) / (4 * last);
+        res[last] = Math.min(3, ratingIndexFromShare(share));
       }
-      const texts = jackpot ? [null, null, null, null, null, 'JACKPOT'] : null;
+      const texts = jackpot ? REELS.map((r, i) => i === last ? 'JACKPOT' : null) : null;
       await teaser.spinAll(res, texts);
       if (!teaserOn) break;
       if (jackpot) bank.classList.add('jackpot');
@@ -287,7 +298,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     if (typeof ttq !== 'undefined') ttq.track('ViewContent', { content_id: 'freedom_reveal', content_name: 'freedom_reveal' });
 
     const results = REELS.map(r => today[r.key].index);
-    const texts = today.total.jackpot ? [null, null, null, null, null, 'JACKPOT'] : null;
+    const texts = today.total.jackpot ? REELS.map((r, i) => i === REELS.length - 1 ? 'JACKPOT' : null) : null;
     await resultBank.spinAll(results, texts);
     spinning = false;
     showBanner();
@@ -300,7 +311,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     if (today.total.jackpot) {
       document.getElementById('resultBank').classList.add('jackpot');
       banner.className = 'result-banner jackpot';
-      banner.innerHTML = '<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A free day — all five freedoms Excellent.</p>';
+      banner.innerHTML = `<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A free day — all ${FREEDOMS.length} freedoms Excellent.</p>`;
       Sound.jackpot();
       return;
     }
@@ -320,9 +331,16 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       await sbReady();
       const { data } = await supabaseClient.auth.getSession();
-      if (!data.session) return;
-      await showSaved(data.session.user);
-    } catch (e) { /* offline: the join card still works */ }
+      if (data.session) { await showSaved(data.session.user); return; }
+    } catch (e) { /* offline: keep it on this device */ }
+    showGuestDays(saveGuestToday(marked));
+  }
+
+  function showGuestDays(rows) {
+    const stats = computeStats(rows, null);
+    renderStats(document.getElementById('guestStats'), stats);
+    applyFreeBadges(list, stats);
+    renderDayTable(document.getElementById('guestDays'), rows, null, 14);
   }
 
   async function showSaved(user) {
@@ -361,6 +379,8 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       await sbReady();
       const { user, isNewAccount } = await signInOrSignUp(email, password);
+      try { await importGuestDays(user.id); } catch (e) { /* today is still saved below */ }
+      if (await syncConfigWithUser(user) && !isNewAccount) { await saveToday(user.id, marked); location.href = 'history.html'; return; }
       if (isNewAccount) {
         if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
         if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
@@ -406,6 +426,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     try {
       await sbReady();
       const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value);
+      try { await importGuestDays(user.id); } catch (e) {}
       setAuthMsg('');
       await showSaved(user);
     } catch (err) {
@@ -449,8 +470,14 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       setHeaderAuth(!!data.session);
       if (data.session) {
         const user = data.session.user;
+        if (await syncConfigWithUser(user)) { location.reload(); return; }
         const stats = computeStats(await fetchReports(user.id), restartDateOf(user));
         renderStats(document.getElementById('statsBox'), stats);
+        applyFreeBadges(list, stats);
+      } else if (guestRows().length) {
+        const stats = computeStats(guestRows(), null);
+        renderStats(document.getElementById('statsBox'), stats);
+        document.getElementById('statsBox').insertAdjacentHTML('beforeend', '<p class="guest-note">📱 Saved on this phone only · <a href="history.html#join">Join free to keep it</a></p>');
         applyFreeBadges(list, stats);
       }
     } catch (e) { /* stay on "Log in" */ }

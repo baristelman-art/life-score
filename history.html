@@ -70,9 +70,10 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 <main class="wrap">
 
   <!-- ===== Login ===== -->
-  <section id="loginView">
-    <h1 class="page-title">Welcome back</h1>
-    <p class="muted">Log in with your email and password. New here? The same form creates your account.</p>
+  <section id="loginView" class="hidden">
+    <a id="join"></a>
+    <h1 class="page-title" id="loginTitle">Welcome back</h1>
+    <p class="muted" id="loginSub">Log in with your email and password. New here? The same form creates your account.</p>
     <div class="card" style="margin-top:1.4rem;">
       <div class="form" id="loginStep" style="margin-top:0;">
         <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
@@ -96,6 +97,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
 
   <!-- ===== My days ===== -->
   <section id="daysView" class="hidden">
+    <div class="card guest-banner hidden" id="guestBanner"></div>
     <h1 class="page-title">My days</h1>
     <p class="muted">Every spin, day by day. 🟢 green = stayed free · 🔴 red = it showed up · empty = not spun yet.</p>
 
@@ -114,7 +116,21 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
       <div id="dayTable"></div>
     </div>
 
-    <div class="reset-zone">
+    <details class="card rules" id="rulesCard">
+      <summary><h2 style="display:inline;">How it works</h2></summary>
+      <div class="rules-body">
+        <p><b>1 · Every evening, check in.</b> Mark the habits that showed up in the last 24 hours — or tap “Nothing today”. One minute.</p>
+        <p><b>2 · Spin your reels.</b> Each freedom is rated only on today, by how many of its habits stayed clean:</p>
+        <div class="scale"><span>All clean → Excellent</span><span>¾ clean → Good</span><span>½ clean → Fair</span><span>Some clean → Weak</span><span>None clean → Poor</span></div>
+        <p>The ⭐ Total reel combines them. Every freedom Excellent = <b>🎰 JACKPOT</b>.</p>
+        <p><b>3 · Keep your streak.</b> 🔥 Your streak counts the days you check in — <b>good days and bad days alike</b>. Honesty never breaks it; skipping a day does.</p>
+        <p><b>4 · Watch your days free.</b> Every habit has its own counter: days since it last showed up. Mark it and that counter starts again — your streak doesn't.</p>
+        <p><b>5 · Read your pattern.</b> The table below shows every day: green where you stayed free, red where a habit showed up, and the next 20 days waiting to be filled.</p>
+        <p><b>6 · Make it yours.</b> Add your own habits or freedoms and remove what doesn't fit — <button class="link-btn" onclick="openCustomizer()">✎ Customize my list</button></p>
+      </div>
+    </details>
+
+    <div class="reset-zone" id="resetZone">
       <p>Want a fresh start?</p>
       <button class="btn btn-ghost" onclick="openResetModal()">Reset…</button>
     </div>
@@ -180,6 +196,9 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
         if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
         if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
       }
+      setLoginMsg('Saving your days...', 'success');
+      try { await importGuestDays(user.id); } catch (e) {}
+      if (await syncConfigWithUser(user)) { location.reload(); return; }
       setLoginMsg('', 'success');
       await loadAndShow(user);
     } catch (err) {
@@ -219,6 +238,7 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     setLoginMsg('Checking your code...', 'success');
     try {
       const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value);
+      try { await importGuestDays(user.id); } catch (e) {}
       setLoginMsg('', 'success');
       await loadAndShow(user);
     } catch (err) {
@@ -240,18 +260,44 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     }
   }
 
-  function render(rows) {
-    document.getElementById('loginView').classList.add('hidden');
+  // mode: 'user' (logged in) · 'guest' (days on this phone) · 'demo' (example week)
+  function render(rows, mode) {
+    mode = mode || 'user';
+    const loggedIn = mode === 'user';
+    document.getElementById('loginView').classList.toggle('hidden', loggedIn);
     document.getElementById('daysView').classList.remove('hidden');
-    setHeaderAuth(true);
+    document.getElementById('resetZone').classList.toggle('hidden', !loggedIn);
+    document.getElementById('rulesCard').open = !loggedIn;
+    setHeaderAuth(loggedIn);
 
-    const since = restartDateOf(currentUser);
+    const banner = document.getElementById('guestBanner');
+    banner.classList.toggle('hidden', loggedIn);
+    if (mode === 'demo') {
+      banner.innerHTML = `<p class="gb-tag">👀 Example</p><h2>This is how “My days” works</h2>
+        <p class="muted">Below is a sample week so you can see everything: your streak, your days-free counters and your pattern. Spin once and it becomes yours.</p>
+        <div class="row"><a class="btn" href="index.html#picker">🎰 Spin my first day</a><a class="btn btn-ghost" href="#join">Log in</a></div>`;
+    } else if (mode === 'guest') {
+      banner.innerHTML = `<p class="gb-tag">📱 On this phone only</p><h2>Don't lose your days</h2>
+        <p class="muted">These ${plural(rows.length, 'day')} live only in this browser. Clear it or switch phones and your streak and counters are gone. <b>Join free to keep them forever — on every device.</b></p>
+        <div class="row"><a class="btn" href="#join">🔒 Keep my days — join free</a></div>`;
+    }
+    if (!loggedIn) {
+      document.getElementById('loginTitle').textContent = mode === 'guest' ? 'Keep your days' : 'Join free or log in';
+      document.getElementById('loginSub').textContent = 'Email and password — the same form creates your account or logs you in. Your days on this phone move into your account.';
+      document.querySelector('main').appendChild(document.getElementById('loginView'));
+      document.getElementById('loginBtn').textContent = mode === 'guest' ? 'Keep my days' : 'Join / Log in';
+    }
+
+    const since = loggedIn ? restartDateOf(currentUser) : null;
     const days = rowsByDay(rows, since);
     const todayStr = localDateStr();
     const todayRow = days.find(d => d.day === todayStr);
 
     const card = document.getElementById('todayCard');
-    if (todayRow) {
+    if (mode === 'demo') {
+      card.innerHTML = `<div class="cta-row"><div><p class="muted" style="font-size:0.85rem;">Today</p><h2 style="margin:0;">Not spun yet</h2></div>
+        <a class="btn btn-gold" href="index.html#picker">🎰 Spin today</a></div>`;
+    } else if (todayRow) {
       const r = rateDay(habitNamesFromRow(todayRow.row));
       const word = r.total.jackpot ? '🎰 JACKPOT' : RATINGS[r.total.index];
       card.innerHTML = `<div class="cta-row"><div><p class="muted" style="font-size:0.85rem;">Today</p><h2 style="margin:0;">${word}</h2></div>
@@ -342,18 +388,26 @@ src="https://www.facebook.com/tr?id=1119044180571388&ev=PageView&noscript=1"
     if (btn.classList.contains('logout')) {
       await supabaseClient.auth.signOut();
       currentUser = null;
-      document.getElementById('daysView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
       backToLogin();
-      setHeaderAuth(false);
+      showGuest();
+      window.scrollTo(0, 0);
     } else {
-      document.getElementById('email').focus();
+      document.getElementById('loginView').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('email').focus({ preventScroll: true });
     }
+  }
+
+  function showGuest() {
+    const rows = guestRows();
+    render(rows.length ? rows : demoRows(), rows.length ? 'guest' : 'demo');
   }
 
   (async () => {
     const { data } = await supabaseClient.auth.getSession();
-    if (data.session) await loadAndShow(data.session.user);
+    if (data.session) {
+      if (await syncConfigWithUser(data.session.user)) { location.reload(); return; }
+      await loadAndShow(data.session.user);
+    } else showGuest();
   })();
 </script>
 </body>

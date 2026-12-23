@@ -8,7 +8,7 @@
    Freedoms and habits
    ====================================================================== */
 
-const FREEDOMS = [
+const DEFAULT_FREEDOMS = [
   { key: 'mental',    short: 'Mental',    label: 'Be Mentally Free',    emoji: '🧠', color: '#3FA9FF',
     items: ['Overthinking about others', 'Overvaluing material things', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
   { key: 'financial', short: 'Financial', label: 'Be Financially Free', emoji: '💰', color: '#FFD23F',
@@ -32,8 +32,70 @@ const HABIT_ALIASES = {
 
 // The sixth reel: all five together.
 const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐', color: '#FF4FD8' };
-const REELS = [...FREEDOMS, TOTAL_REEL];
-const ALL_HABITS = FREEDOMS.flatMap(f => f.items);
+
+/* ----------------------------------------------------------------------
+   Each person can edit their list: add or remove habits and freedoms.
+   The list lives in this browser (localStorage) and, once logged in,
+   in the account too, so it follows them to every device.
+   ---------------------------------------------------------------------- */
+const CONFIG_KEY = 'ls-config';
+const MAX_FREEDOMS = 8, MAX_ITEMS = 12;
+const FREEDOM_COLORS = ['#3FA9FF', '#FFD23F', '#39FF88', '#B45CFF', '#22F0E6', '#FF8A4C', '#FF5C8A', '#9BE15D'];
+let FREEDOMS, REELS, ALL_HABITS;
+
+function cleanText(t, max) {
+  return String(t || '').replace(/[<>"'`&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+// Returns a safe copy of a saved list, or null if it isn't usable.
+function sanitizeFreedoms(list) {
+  if (!Array.isArray(list) || !list.length || list.length > MAX_FREEDOMS) return null;
+  const seen = new Set();
+  const out = [];
+  for (const f of list) {
+    if (!f || !Array.isArray(f.items)) return null;
+    const items = f.items.map(n => cleanText(n, 60)).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, MAX_ITEMS);
+    if (!items.length) return null;
+    const label = cleanText(f.label, 32) || 'My freedom';
+    out.push({
+      key: cleanText(f.key, 24) || ('c' + out.length),
+      label,
+      short: cleanText(f.short, 12) || shortFromLabel(label),
+      emoji: cleanText(f.emoji, 8) || '✨',
+      color: /^#[0-9a-fA-F]{6}$/.test(f.color || '') ? f.color : FREEDOM_COLORS[out.length % FREEDOM_COLORS.length],
+      items
+    });
+  }
+  return out;
+}
+function shortFromLabel(label) {
+  const w = String(label).replace(/^be\s+/i, '').replace(/[-\s]*free$/i, '').trim().split(/\s+/)[0] || label;
+  return w.slice(0, 11);
+}
+function setFreedoms(list) {
+  FREEDOMS = list;
+  REELS = [...FREEDOMS, TOTAL_REEL];
+  ALL_HABITS = FREEDOMS.flatMap(f => f.items);
+}
+function readLocalConfig() {
+  try { return sanitizeFreedoms(JSON.parse(localStorage.getItem(CONFIG_KEY))); } catch (e) { return null; }
+}
+setFreedoms(readLocalConfig() || JSON.parse(JSON.stringify(DEFAULT_FREEDOMS)));
+
+// Logged in: the account's list wins; a list made before joining moves into the account.
+// Returns true when this browser's list changed (the page should reload).
+async function syncConfigWithUser(user) {
+  const remote = sanitizeFreedoms(user && user.user_metadata && user.user_metadata.ls_config);
+  const local = localStorage.getItem(CONFIG_KEY);
+  if (remote) {
+    const remoteStr = JSON.stringify(remote);
+    if (remoteStr !== local) { localStorage.setItem(CONFIG_KEY, remoteStr); return true; }
+    return false;
+  }
+  if (local && readLocalConfig()) {
+    try { await supabaseClient.auth.updateUser({ data: { ls_config: readLocalConfig() } }); } catch (e) {}
+  }
+  return false;
+}
 
 /* ======================================================================
    Ratings — today only
@@ -402,15 +464,7 @@ async function saveToday(userId, markedNames) {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const end = new Date(start); end.setDate(end.getDate() + 1);
-  const r = rateDay(markedNames);
-  const payload = {
-    habits: [...markedNames].map(name => ({ name, choice: 'quit' })),
-    // Older columns kept filled so the table stays valid: number marked per freedom.
-    mental_days: r.mental.marked,
-    physical_days: r.physical.marked,
-    financial_days: r.financial.marked,
-    temporal_days: r.time.marked
-  };
+  const payload = reportPayload(markedNames);
   const { data: existing, error: findError } = await supabaseClient
     .from('reports').select('id').eq('user_id', userId)
     .gte('created_at', start.toISOString()).lt('created_at', end.toISOString())
@@ -418,6 +472,18 @@ async function saveToday(userId, markedNames) {
   if (findError) return { error: findError };
   if (existing) return await supabaseClient.from('reports').update(payload).eq('id', existing.id);
   return await supabaseClient.from('reports').insert({ user_id: userId, ...payload });
+}
+
+function reportPayload(markedNames) {
+  const r = rateDay(markedNames);
+  return {
+    habits: [...markedNames].map(name => ({ name, choice: 'quit' })),
+    // Older columns kept filled so the table stays valid: number marked per freedom.
+    mental_days: (r.mental && r.mental.marked) || 0,
+    physical_days: (r.physical && r.physical.marked) || 0,
+    financial_days: (r.financial && r.financial.marked) || 0,
+    temporal_days: (r.time && r.time.marked) || 0
+  };
 }
 
 async function fetchReports(userId) {
@@ -550,4 +616,162 @@ function challengeBannerHtml() {
     ? `🎆 <b>New Year Challenge</b> · starts in ${plural(s.daysLeft, 'day')}`
     : `🎆 <b>Day ${s.day} of ${CHALLENGE.days}</b> · New Year Challenge`;
   return `<a class="challenge-banner" href="challenge.html">${text} <span aria-hidden="true">→</span></a>`;
+}
+
+/* ======================================================================
+   Guests: days kept on this device until they join
+   ====================================================================== */
+
+const GUEST_KEY = 'ls-guest-days';
+function guestRows() {
+  try { const r = JSON.parse(localStorage.getItem(GUEST_KEY)); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+}
+function saveGuestToday(markedNames) {
+  const todayStr = localDateStr();
+  const rows = guestRows().filter(r => localDateStr(new Date(r.created_at)) !== todayStr);
+  rows.push({ created_at: new Date().toISOString(), habits: [...markedNames].map(name => ({ name, choice: 'quit' })) });
+  try { localStorage.setItem(GUEST_KEY, JSON.stringify(rows.slice(-90))); } catch (e) {}
+  return rows;
+}
+function clearGuestRows() { try { localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+
+// After joining: copy the days kept on this device into the account (days already there are kept).
+async function importGuestDays(userId) {
+  const rows = guestRows();
+  if (!rows.length) return 0;
+  const have = new Set(rowsByDay(await fetchReports(userId)).map(d => d.day));
+  let added = 0;
+  for (const r of rows) {
+    const day = localDateStr(new Date(r.created_at));
+    if (have.has(day) || day === localDateStr()) continue; // today is saved by saveToday
+    const names = (r.habits || []).map(h => h && h.name).filter(Boolean);
+    const { error } = await supabaseClient.from('reports').insert({ user_id: userId, created_at: r.created_at, ...reportPayload(names) });
+    if (!error) { added++; have.add(day); }
+  }
+  clearGuestRows();
+  return added;
+}
+
+// A believable example week, for people who haven't spun yet.
+function demoRows() {
+  const pick = (fi, ii) => { const f = FREEDOMS[fi % FREEDOMS.length]; return f.items[ii % f.items.length]; };
+  const plan = [
+    [[0, 0], [2, 1], [3, 2], [4, 1]], [[0, 0], [3, 2], [1, 2]], [[3, 2], [2, 1]], [[0, 0], [3, 2]],
+    [[3, 2]], [[2, 1], [4, 1]], [], [[3, 2]], []
+  ];
+  return plan.map((marks, k) => {
+    const d = new Date(); d.setDate(d.getDate() - (plan.length - k)); d.setHours(21, 0, 0, 0);
+    return { created_at: d.toISOString(), habits: [...new Set(marks.map(([f, i]) => pick(f, i)))].map(name => ({ name })) };
+  });
+}
+
+/* ======================================================================
+   "Customize my list" — add or remove habits and freedoms
+   ====================================================================== */
+
+function openCustomizer() {
+  let state = JSON.parse(JSON.stringify(FREEDOMS));
+  let modal = document.getElementById('cfgModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cfgModal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `<div class="modal-card cfg-card" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+      <h2 id="cfgTitle">Customize my list</h2>
+      <p class="muted cfg-intro">Keep what fits your life, remove what doesn't, add your own. Every freedom is one reel.</p>
+      <div id="cfgBody"></div>
+      <button class="btn btn-ghost cfg-add-freedom" data-act="add-freedom">+ Add a freedom</button>
+      <p class="msg" id="cfgMsg"></p>
+      <div class="cfg-actions">
+        <button class="btn" data-act="save">Save my list</button>
+        <button class="btn btn-ghost" data-act="cancel">Cancel</button>
+      </div>
+      <button class="link-btn cfg-reset" data-act="reset">Back to the original list</button>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  const body = modal.querySelector('#cfgBody');
+  const msg = t => { const m = modal.querySelector('#cfgMsg'); m.textContent = t || ''; m.className = 'msg' + (t ? ' error' : ''); };
+
+  function render() {
+    body.innerHTML = state.map((f, i) => `
+      <div class="cfg-group" data-i="${i}" style="--c:${f.color}">
+        <div class="cfg-head">
+          <input type="text" class="cfg-emoji" data-field="emoji" value="${cleanText(f.emoji, 8)}" maxlength="8" aria-label="Icon">
+          <input type="text" class="cfg-name" data-field="label" value="${cleanText(f.label, 32)}" maxlength="32" aria-label="Freedom name">
+          <button class="cfg-del" data-act="del-freedom" aria-label="Remove this freedom" title="Remove this freedom">🗑</button>
+        </div>
+        ${f.items.map((n, j) => `<div class="cfg-item"><span>${n}</span><button class="cfg-x" data-act="del-item" data-j="${j}" aria-label="Remove ${n}">✕</button></div>`).join('')}
+        ${f.items.length < MAX_ITEMS ? `<div class="cfg-new-row"><input type="text" class="cfg-new" placeholder="Add a habit…" maxlength="60"><button class="cfg-plus" data-act="add-item">Add</button></div>` : ''}
+      </div>`).join('');
+    modal.querySelector('.cfg-add-freedom').classList.toggle('hidden', state.length >= MAX_FREEDOMS);
+  }
+
+  function addItem(group) {
+    const i = +group.dataset.i;
+    const input = group.querySelector('.cfg-new');
+    const name = cleanText(input.value, 60);
+    if (!name) return;
+    if (state.some(f => f.items.some(n => n.toLowerCase() === name.toLowerCase()))) { msg('That habit is already on your list.'); return; }
+    state[i].items.push(name);
+    msg(''); render();
+    const again = body.querySelector(`.cfg-group[data-i="${i}"] .cfg-new`);
+    if (again) again.focus();
+  }
+
+  modal.onclick = e => {
+    if (e.target === modal) { modal.classList.add('hidden'); return; }
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const group = btn.closest('.cfg-group');
+    const i = group ? +group.dataset.i : -1;
+    const act = btn.dataset.act;
+    if (act === 'del-item') { state[i].items.splice(+btn.dataset.j, 1); render(); }
+    else if (act === 'add-item') addItem(group);
+    else if (act === 'del-freedom') {
+      if (state.length <= 1) { msg('Keep at least one freedom.'); return; }
+      state.splice(i, 1); msg(''); render();
+    }
+    else if (act === 'add-freedom') {
+      const used = new Set(state.map(f => f.color));
+      state.push({ key: 'c' + Date.now().toString(36), label: 'New freedom', short: '', emoji: '✨',
+        color: FREEDOM_COLORS.find(c => !used.has(c)) || FREEDOM_COLORS[state.length % FREEDOM_COLORS.length], items: [] });
+      render();
+      const last = body.querySelector('.cfg-group:last-child .cfg-name');
+      if (last) { last.focus(); last.select(); last.scrollIntoView({ block: 'center' }); }
+    }
+    else if (act === 'reset') { state = JSON.parse(JSON.stringify(DEFAULT_FREEDOMS)); msg(''); render(); }
+    else if (act === 'cancel') modal.classList.add('hidden');
+    else if (act === 'save') save();
+  };
+  modal.oninput = e => {
+    const field = e.target.dataset.field;
+    if (!field) return;
+    const f = state[+e.target.closest('.cfg-group').dataset.i];
+    f[field] = e.target.value;
+    if (field === 'label') f.short = ''; // re-derived on save
+  };
+  modal.onkeydown = e => {
+    if (e.key === 'Enter' && e.target.classList.contains('cfg-new')) { e.preventDefault(); addItem(e.target.closest('.cfg-group')); }
+    if (e.key === 'Escape') modal.classList.add('hidden');
+  };
+
+  async function save() {
+    const empty = state.find(f => !f.items.length);
+    if (empty) { msg(`"${cleanText(empty.label, 32) || 'New freedom'}" needs at least one habit.`); return; }
+    const list = sanitizeFreedoms(state);
+    if (!list) { msg('Something in the list is not valid — check the names.'); return; }
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(list));
+    try {
+      if (typeof sbReady === 'function') await sbReady();
+      if (typeof supabaseClient !== 'undefined') {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data.session) await supabaseClient.auth.updateUser({ data: { ls_config: list } });
+      }
+    } catch (e) { /* kept on this device; synced next time */ }
+    location.reload();
+  }
+
+  msg(''); render();
+  modal.classList.remove('hidden');
 }
