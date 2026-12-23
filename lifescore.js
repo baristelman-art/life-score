@@ -10,15 +10,15 @@
 
 const DEFAULT_FREEDOMS = [
   { key: 'mental',    short: 'Mental',    label: 'Be Mentally Free',    emoji: '🧠', color: '#3FA9FF',
-    items: ['Overthinking about others', 'Overvaluing material things', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
+    items: ['Overthinking about others', 'Comparing myself to others', 'Negative self-talk', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
   { key: 'financial', short: 'Financial', label: 'Be Financially Free', emoji: '💰', color: '#FFD23F',
-    items: ['Lack of focus at work', 'Neglecting self-development', 'Impulse spending', 'Sports betting & gambling'] },
+    items: ['Lack of focus at work', 'Skipped learning anything new', 'Impulse spending', 'Buying things to feel better', 'Sports betting & gambling'] },
   { key: 'physical',  short: 'Physical',  label: 'Be Physically Free',  emoji: '💪', color: '#39FF88',
-    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Smoking or vaping', 'Alcohol or drugs', 'Poor posture'] },
+    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Sugar & soda', 'Smoking or vaping', 'Alcohol or drugs', 'Poor posture'] },
   { key: 'time',      short: 'Time',      label: 'Be Time-Free',        emoji: '⏳', color: '#B45CFF',
-    items: ['Mindless living', 'Procrastination', 'Doomscrolling', 'Binge-watching', 'Excessive gaming', 'Late-night screen time'] },
+    items: ['Procrastination', 'Doomscrolling', 'Binge-watching', 'Excessive gaming', 'Late-night screen time'] },
   { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#22F0E6',
-    items: ['Prejudice', 'Gossiping', 'People-pleasing', 'Lack of boundaries', 'Talking too much'] }
+    items: ['Judging others', 'Gossiping', 'People-pleasing', 'Lack of boundaries', 'Talking too much', 'Isolating myself'] }
 ];
 
 // Older habit names, so days saved before the rename still show up.
@@ -27,7 +27,10 @@ const HABIT_ALIASES = {
   'Gambling': ['Sports betting & gambling'],
   'Smoking, alcohol, or drugs': ['Smoking or vaping', 'Alcohol or drugs'],
   'Wasting time on TV and the internet': ['Doomscrolling', 'Binge-watching'],
-  'Inability to say no': ['People-pleasing']
+  'Inability to say no': ['People-pleasing'],
+  'Overvaluing material things': ['Buying things to feel better'],
+  'Neglecting self-development': ['Skipped learning anything new'],
+  'Prejudice': ['Judging others']
 };
 
 // The sixth reel: all five together.
