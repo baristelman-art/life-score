@@ -850,3 +850,162 @@ function insightHtml(markedNames) {
     <p class="ic-try"><b>Try this:</b> ${i.tip}</p>
   </div>`;
 }
+
+/* ======================================================================
+   Home screen app: service worker + "Add to home screen" hint
+   ====================================================================== */
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  renderInstallHint();
+});
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function renderInstallHint() {
+  const slot = document.getElementById('installSlot');
+  if (!slot || slot.dataset.ready !== '1') return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('ls-install-dismissed') === '1'; } catch (e) {}
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isStandalone() || dismissed || (!deferredInstall && !ios)) { slot.innerHTML = ''; return; }
+  const body = deferredInstall
+    ? '<button class="btn btn-ghost" onclick="installApp()">📲 Add Life Score to your home screen</button>'
+    : '<p><b>📲 Keep it one tap away:</b> tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>“Add to Home Screen”</b>.</p>';
+  slot.innerHTML = `<div class="install-hint">${body}<button class="link-btn install-x" onclick="dismissInstall()">Not now</button></div>`;
+}
+function showInstallHint() {
+  const slot = document.getElementById('installSlot');
+  if (slot) { slot.dataset.ready = '1'; renderInstallHint(); }
+}
+async function installApp() {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) {}
+  deferredInstall = null;
+  renderInstallHint();
+}
+function dismissInstall() {
+  try { localStorage.setItem('ls-install-dismissed', '1'); } catch (e) {}
+  renderInstallHint();
+}
+
+/* ======================================================================
+   Share card — a story-size picture of today's reels (no habit names)
+   ====================================================================== */
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+async function drawShareCard(today, stats) {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1920;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const amber = '#FFB547', ink = '#F6EFE6';
+  const serif = "'Fraunces', Georgia, serif", sans = "'Inter', system-ui, -apple-system, sans-serif", mono = "'Space Mono', ui-monospace, monospace";
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0E0B1A'); bg.addColorStop(0.6, '#17111F'); bg.addColorStop(1, '#2A1527');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, H * 1.02, 40, W / 2, H * 1.02, H * 0.6);
+  glow.addColorStop(0, 'rgba(255,122,69,.45)'); glow.addColorStop(0.5, 'rgba(255,181,71,.12)'); glow.addColorStop(1, 'rgba(255,181,71,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const spaced = (txt, x, y, spacing) => {
+    const chars = [...txt]; const widths = chars.map(ch => ctx.measureText(ch).width);
+    let total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+    let cx = x - total / 2;
+    ctx.textAlign = 'left';
+    chars.forEach((ch, i) => { ctx.fillText(ch, cx, y); cx += widths[i] + spacing; });
+    ctx.textAlign = 'center';
+  };
+  ctx.fillStyle = amber; ctx.font = `700 34px ${mono}`;
+  spaced('LIFE SCORE', W / 2, 150, 14);
+  ctx.fillStyle = 'rgba(246,239,230,.7)'; ctx.font = `500 34px ${sans}`;
+  ctx.fillText(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), W / 2, 210);
+
+  const head = today.total.jackpot ? '🎰 JACKPOT' : `Today: ${RATINGS[today.total.index]}`;
+  ctx.fillStyle = today.total.jackpot ? amber : ink; ctx.font = `600 104px ${serif}`;
+  ctx.fillText(head, W / 2, 340);
+
+  // Reels
+  const n = REELS.length, cols = 3, rows = Math.ceil(n / cols), gap = 36;
+  const areaTop = 450, areaH = 1080;
+  let rh = Math.min(520, (areaH - gap * (rows - 1)) / rows);
+  let rw = Math.min(290, rh / 1.8);
+  rh = rw * 1.8;
+  const gridH = rows * rh + (rows - 1) * gap;
+  const y0 = areaTop + (areaH - gridH) / 2;
+  REELS.forEach((r, i) => {
+    const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
+    const rowW = inRow * rw + (inRow - 1) * gap;
+    const x = (W - rowW) / 2 + col * (rw + gap), y = y0 + row * (rh + gap);
+    const idx = today[r.key] ? today[r.key].index : 0;
+    const win = idx === 4;
+    ctx.save();
+    if (win) { ctx.shadowColor = 'rgba(255,181,71,.6)'; ctx.shadowBlur = 40; }
+    roundRect(ctx, x, y, rw, rh, rw * 0.16);
+    const rg = ctx.createLinearGradient(0, y, 0, y + rh); rg.addColorStop(0, '#1F1A2B'); rg.addColorStop(1, '#120F1A');
+    ctx.fillStyle = rg; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = win ? 5 : 3; ctx.strokeStyle = win ? amber : 'rgba(255,181,71,.5)';
+    roundRect(ctx, x, y, rw, rh, rw * 0.16); ctx.stroke();
+    const cx = x + rw / 2, s = rw / 290;
+    ctx.fillStyle = ink; ctx.font = `700 ${Math.round(26 * s)}px ${mono}`;
+    spaced(String(r.short).toUpperCase().slice(0, 11), cx, y + rh * 0.15, 3 * s);
+    ctx.font = `${Math.round(88 * s)}px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`;
+    ctx.fillText(r.emoji, cx, y + rh * 0.38);
+    const word = (r.key === 'total' && today.total.jackpot) ? 'JACKPOT' : RATINGS[idx];
+    ctx.fillStyle = '#FFF6EA'; ctx.font = `800 ${Math.round(46 * s)}px ${sans}`;
+    ctx.fillText(word, cx, y + rh * 0.62);
+    for (let k = 0; k < 5; k++) {
+      const dx = cx + (k - 2) * 30 * s, dy = y + rh * 0.82;
+      ctx.beginPath(); ctx.arc(dx, dy, 9 * s, 0, Math.PI * 2);
+      ctx.fillStyle = k <= idx ? amber : 'rgba(255,255,255,.14)'; ctx.fill();
+    }
+  });
+
+  // Footer
+  let fy = 1640;
+  if (stats && stats.streak > 0) {
+    ctx.fillStyle = ink; ctx.font = `700 44px ${sans}`;
+    ctx.fillText(`🔥 ${stats.streak}-day streak`, W / 2, fy); fy += 80;
+  }
+  ctx.fillStyle = 'rgba(246,239,230,.85)'; ctx.font = `italic 500 52px ${serif}`;
+  ctx.fillText('What we don\u2019t quit, we choose.', W / 2, fy);
+  ctx.fillStyle = amber; ctx.font = `700 40px ${sans}`;
+  ctx.fillText('checkhabits.com', W / 2, fy + 80);
+  return c;
+}
+
+async function shareReels(today, stats, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const canvas = await drawShareCard(today, stats);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const file = new File([blob], 'my-life-score.png', { type: 'image/png' });
+    if (typeof fbq !== 'undefined') fbq('trackCustom', 'ShareReels');
+    if (typeof ttq !== 'undefined') ttq.track('Share');
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'My Life Score today', text: 'My freedom score today 🎰 checkhabits.com' }); }
+      catch (e) { /* closed the share sheet */ }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'my-life-score.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
