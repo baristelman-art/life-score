@@ -723,3 +723,14 @@ a.header-auth-btn { text-decoration: none; display: inline-flex; align-items: ce
   background: rgba(255,255,255,.04); border: 1px dashed rgba(255,181,71,.4); font-size: .92rem; }
 .install-hint p { margin: 0; }
 .install-x { display: block; margin: .5rem auto 0; font-size: .8rem; opacity: .7; }
+
+/* Legal pages */
+.legal { max-width: 720px; }
+.legal h2 { font-size: 1.3rem; margin: 2rem 0 .5rem; }
+.legal p, .legal li { line-height: 1.65; font-size: .97rem; }
+.legal ul { padding-left: 1.2rem; }
+.legal li { margin: .35rem 0; }
+.legal a, footer .legal-links a, .note a { color: #FFB547 !important; }
+.optout { margin-top: .6rem; }
+.optout p { margin-top: 0; }
+footer .legal-links { font-size: .8rem; margin-top: .9rem; }
