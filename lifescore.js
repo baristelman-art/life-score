@@ -729,6 +729,7 @@ function openCustomizer() {
     const group = btn.closest('.cfg-group');
     const i = group ? +group.dataset.i : -1;
     const act = btn.dataset.act;
+    if ((act === 'add-item' || act === 'add-freedom') && !hasPremium()) { openPaywall('customize'); return; }
     if (act === 'del-item') { state[i].items.splice(+btn.dataset.j, 1); render(); }
     else if (act === 'add-item') addItem(group);
     else if (act === 'del-freedom') {
@@ -755,7 +756,11 @@ function openCustomizer() {
     if (field === 'label') f.short = ''; // re-derived on save
   };
   modal.onkeydown = e => {
-    if (e.key === 'Enter' && e.target.classList.contains('cfg-new')) { e.preventDefault(); addItem(e.target.closest('.cfg-group')); }
+    if (e.key === 'Enter' && e.target.classList.contains('cfg-new')) {
+      e.preventDefault();
+      if (!hasPremium()) { openPaywall('customize'); return; }
+      addItem(e.target.closest('.cfg-group'));
+    }
     if (e.key === 'Escape') modal.classList.add('hidden');
   };
 
@@ -776,6 +781,10 @@ function openCustomizer() {
   }
 
   msg(''); render();
+  const intro = modal.querySelector('.cfg-intro');
+  intro.innerHTML = hasPremium()
+    ? 'Keep what fits your life, remove what doesn\u2019t, add your own. Every freedom is one reel.'
+    : 'Remove anything that doesn\u2019t fit your life. <b>Adding your own habits and freedoms is ✨ Premium.</b> Every freedom is one reel.';
   modal.classList.remove('hidden');
 }
 
@@ -1034,7 +1043,7 @@ async function renderEmailSettings(containerEl, user) {
   containerEl.innerHTML = `
     <label class="switch-row"><span><b>Evening reminder</b><small>8 pm your time — only if you haven't checked in yet.</small></span>
       <input type="checkbox" data-pref="remind" ${prefs.remind ? 'checked' : ''}><i class="switch"></i></label>
-    <label class="switch-row"><span><b>Sunday Reset</b><small>Your week in one email, Sunday evening.</small></span>
+    <label class="switch-row"><span><b>Sunday Reset ${hasPremium() ? '' : '<em class="pro-tag">✨ Premium</em>'}</b><small>Your week in one email, Sunday evening.${hasPremium() ? '' : ' Free for your first two weeks.'}</small></span>
       <input type="checkbox" data-pref="weekly" ${prefs.weekly ? 'checked' : ''}><i class="switch"></i></label>
     <p class="msg" id="emailMsg"></p>`;
   containerEl.onchange = async e => {
@@ -1046,4 +1055,152 @@ async function renderEmailSettings(containerEl, user) {
     msg.className = 'msg ' + (error ? 'error' : 'success');
     if (error) e.target.checked = !e.target.checked;
   };
+}
+
+/* ======================================================================
+   Premium — Stripe payment links + subscription status
+   ----------------------------------------------------------------------
+   Paste the Stripe links below. The person's account id travels as
+   client_reference_id, so the webhook knows who paid.
+   ====================================================================== */
+
+const PREMIUM = {
+  monthly: 'https://buy.stripe.com/test_7sY3cudMBctwdFjaoW5ZC00',   // $6.99 / month, 7-day trial (TEST)
+  yearly: 'https://buy.stripe.com/test_eVqeVcfUJ3X09p30Om5ZC01',    // $39.99 / year, 7-day trial (TEST)
+  portal: 'https://billing.stripe.com/p/login/test_7sY3cudMBctwdFjaoW5ZC00',    // customer portal login (TEST)
+  priceMonthly: '$6.99', priceYearly: '$39.99', yearlyPerMonth: '$3.33', trialDays: 7
+};
+const FREE_HISTORY_DAYS = 7;
+let premiumState = { premium: false, row: null };
+
+function isPremiumRow(row) {
+  return !!row && ['trialing', 'active', 'past_due'].includes(row.status);
+}
+async function loadPremium(user) {
+  premiumState = { premium: false, row: null };
+  if (!user) return premiumState;
+  try {
+    const { data } = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).maybeSingle();
+    premiumState = { premium: isPremiumRow(data), row: data || null };
+  } catch (e) { /* treat as free */ }
+  return premiumState;
+}
+function hasPremium() { return premiumState.premium; }
+
+function checkoutUrl(plan, user) {
+  const base = PREMIUM[plan];
+  if (!base || !user) return '';
+  const u = new URL(base);
+  u.searchParams.set('client_reference_id', user.id);
+  if (user.email) u.searchParams.set('prefilled_email', user.email);
+  return u.toString();
+}
+function portalUrl(user) {
+  if (!PREMIUM.portal) return 'mailto:support@checkhabits.com?subject=Manage%20my%20subscription';
+  const u = new URL(PREMIUM.portal);
+  if (user && user.email) u.searchParams.set('prefilled_email', user.email);
+  return u.toString();
+}
+function fmtDate(iso) {
+  return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+}
+
+// The paywall: shown when someone reaches for a Premium feature, or at a happy moment.
+async function openPaywall(reason) {
+  let user = null;
+  try {
+    if (typeof sbReady === 'function') await sbReady();
+    const { data } = await supabaseClient.auth.getSession();
+    user = data.session ? data.session.user : null;
+  } catch (e) {}
+  const headlines = {
+    history: 'See every day, not just this week',
+    customize: 'Make the list truly yours',
+    weekly: 'Keep your Sunday Reset',
+    jackpot: 'That was a jackpot day. Keep going.',
+    streak: 'You\u2019re building something real',
+    default: 'Unlock your full freedom'
+  };
+  let modal = document.getElementById('payModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'payModal';
+    modal.className = 'modal-backdrop';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.add('hidden'); });
+  }
+  const ready = PREMIUM.monthly && PREMIUM.yearly;
+  const planBtn = (plan, label, sub, best) => user && ready
+    ? `<a class="plan${best ? ' best' : ''}" data-plan="${plan}" href="${checkoutUrl(plan, user)}">${best ? '<span class="plan-tag">Best value · save 52%</span>' : ''}<b>${label}</b><small>${sub}</small></a>`
+    : `<div class="plan${best ? ' best' : ''}">${best ? '<span class="plan-tag">Best value · save 52%</span>' : ''}<b>${label}</b><small>${sub}</small></div>`;
+  modal.innerHTML = `<div class="modal-card pay-card" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <p class="pay-kicker">✨ Life Score Premium</p>
+    <h2 id="payTitle">${headlines[reason] || headlines.default}</h2>
+    <ul class="pay-list">
+      <li><b>Your whole history</b> — every day, every month, not just the last ${FREE_HISTORY_DAYS}.</li>
+      <li><b>Sunday Reset</b> — your week in one email, every Sunday.</li>
+      <li><b>Your own habits &amp; freedoms</b> — add anything that matters to you.</li>
+      <li><b>Levels, badges &amp; streak protection</b> — arriving in January.</li>
+    </ul>
+    <div class="plans">
+      ${planBtn('yearly', `${PREMIUM.priceYearly} / year`, `just ${PREMIUM.yearlyPerMonth} a month`, true)}
+      ${planBtn('monthly', `${PREMIUM.priceMonthly} / month`, 'cancel anytime', false)}
+    </div>
+    ${user ? (ready ? '' : '<p class="msg">Premium opens very soon.</p>') : `<a class="btn" href="history.html#join">Join free first — then start your trial</a>`}
+    <p class="pay-fine"><b>${PREMIUM.trialDays} days free.</b> You won't be charged if you cancel before your trial ends — we'll remind you before it does. After the trial, your plan renews automatically at the price shown until you cancel. Cancel anytime in My days → Manage subscription. <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>
+    <button class="link-btn pay-later" data-close>Not now</button>
+  </div>`;
+  modal.querySelectorAll('a.plan').forEach(a => a.addEventListener('click', () => {
+    const plan = a.dataset.plan;
+    if (typeof fbq !== 'undefined') fbq('track', 'InitiateCheckout', { value: plan === 'yearly' ? 39.99 : 6.99, currency: 'USD', content_name: 'premium_' + plan });
+    if (typeof ttq !== 'undefined') ttq.track('InitiateCheckout', { value: plan === 'yearly' ? 39.99 : 6.99, currency: 'USD' });
+  }));
+  modal.classList.remove('hidden');
+  if (typeof fbq !== 'undefined') fbq('trackCustom', 'PaywallView', { reason: reason || 'default' });
+}
+
+// A happy moment to offer Premium: the 3rd day logged, or a jackpot — once each.
+function maybeOfferPremium(stats, today) {
+  if (hasPremium() || !stats) return;
+  let key = null, reason = null;
+  if (today && today.total && today.total.jackpot) { key = 'jackpot'; reason = 'jackpot'; }
+  else if (stats.totalDays === 3) { key = 'day3'; reason = 'streak'; }
+  else if (stats.totalDays === 7) { key = 'day7'; reason = 'history'; }
+  if (!key) return;
+  try {
+    if (localStorage.getItem('ls-offer-' + key)) return;
+    localStorage.setItem('ls-offer-' + key, '1');
+  } catch (e) { return; }
+  setTimeout(() => openPaywall(reason), 2600);
+}
+
+// Premium card on My days.
+function renderPremiumCard(el, user) {
+  if (!el) return;
+  const row = premiumState.row;
+  if (premiumState.premium) {
+    let line;
+    if (row.status === 'trialing' && row.trial_end) line = `Free trial — ends ${fmtDate(row.trial_end)}.`;
+    else if (row.cancel_at_period_end) line = `Cancelled — Premium stays on until ${fmtDate(row.current_period_end)}.`;
+    else if (row.status === 'past_due') line = 'Your last payment didn\u2019t go through — please update your card.';
+    else line = `Renews ${fmtDate(row.current_period_end)} (${row.plan === 'year' ? 'yearly' : 'monthly'}).`;
+    el.innerHTML = `<p class="pay-kicker">✨ Premium</p><h2>You're Premium</h2><p class="muted">${line}</p>
+      <a class="btn btn-ghost" href="${portalUrl(user)}" target="_blank" rel="noopener">Manage subscription</a>`;
+  } else {
+    el.innerHTML = `<p class="pay-kicker">✨ Life Score Premium</p><h2>See your whole journey</h2>
+      <p class="muted">Every day you've logged, your Sunday Reset, and your own habits. ${PREMIUM.trialDays} days free, then ${PREMIUM.priceYearly}/year or ${PREMIUM.priceMonthly}/month. Cancel anytime.</p>
+      <button class="btn" onclick="openPaywall('default')">Start ${PREMIUM.trialDays}-day free trial</button>`;
+  }
+}
+
+// Day table with the free/Premium window; older days stay saved, just locked.
+function renderHistoryTable(containerEl, rows, sinceDateStr) {
+  const premium = hasPremium();
+  renderDayTable(containerEl, rows, sinceDateStr, premium ? 3650 : FREE_HISTORY_DAYS - 1);
+  if (premium || !containerEl) return;
+  const cutoff = addDaysStr(localDateStr(), -(FREE_HISTORY_DAYS - 1));
+  const older = rowsByDay(rows, sinceDateStr).filter(d => d.day < cutoff).length;
+  if (older > 0) {
+    containerEl.insertAdjacentHTML('beforeend', `<div class="locked-days">🔒 ${plural(older, 'older day')} saved. <button class="link-btn" onclick="openPaywall('history')">See your whole history with Premium</button></div>`);
+  }
 }

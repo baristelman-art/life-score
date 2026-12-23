@@ -114,6 +114,7 @@ if (!window.__lsNoAds) {
   <!-- ===== My days ===== -->
   <section id="daysView" class="hidden">
     <div class="card guest-banner hidden" id="guestBanner"></div>
+    <div class="card welcome-banner hidden" id="welcomeBanner"></div>
     <h1 class="page-title">My days</h1>
     <p class="muted">Every spin, day by day. 🟢 green = stayed free · 🔴 red = it showed up · empty = not spun yet.</p>
 
@@ -145,6 +146,8 @@ if (!window.__lsNoAds) {
         <p><b>6 · Make it yours.</b> Add your own habits or freedoms and remove what doesn't fit — <button class="link-btn" onclick="openCustomizer()">✎ Customize my list</button></p>
       </div>
     </details>
+
+    <div class="card premium-card hidden" id="premiumCard"><a id="premium"></a></div>
 
     <div class="card hidden" id="emailCard">
       <a id="emails"></a>
@@ -279,6 +282,26 @@ if (!window.__lsNoAds) {
     currentUser = user;
     syncEmailPrefs(user);
     try {
+      await loadPremium(user);
+      const welcome = new URLSearchParams(location.search).get('premium') === 'welcome';
+      if (welcome && !hasPremium()) {
+        // Stripe tells us a moment after checkout — wait for it.
+        for (let i = 0; i < 8 && !hasPremium(); i++) { await new Promise(r => setTimeout(r, 1500)); await loadPremium(user); }
+      }
+      if (welcome) {
+        history.replaceState(null, '', 'history.html');
+        if (hasPremium()) {
+          if (typeof fbq !== 'undefined') fbq('track', 'StartTrial', { value: '0.00', currency: 'USD', predicted_ltv: '39.99' });
+          if (typeof ttq !== 'undefined') ttq.track('Subscribe');
+        }
+        setTimeout(() => {
+          const b = document.getElementById('welcomeBanner');
+          b.innerHTML = hasPremium()
+            ? '<p class="pay-kicker">✨ Welcome to Premium</p><h2>Your whole journey is unlocked</h2><p class="muted">Every day you log is yours to see — and Sunday Reset arrives every week. We\u2019ll remind you before your trial ends.</p>'
+            : '<p class="pay-kicker">✨ Almost there</p><h2>We\u2019re confirming your payment</h2><p class="muted">This can take a minute. Refresh this page shortly — or email support@checkhabits.com if Premium doesn\u2019t appear.</p>';
+          b.classList.remove('hidden');
+        }, 0);
+      }
       render(await fetchReports(user.id));
     } catch (err) {
       setLoginMsg(err.message);
@@ -336,7 +359,9 @@ if (!window.__lsNoAds) {
     const stats = computeStats(rows, since);
     renderStats(document.getElementById('statsStrip'), stats);
     renderCleanList(document.getElementById('cleanList'), stats);
-    renderDayTable(document.getElementById('dayTable'), rows, since, 14);
+    renderHistoryTable(document.getElementById('dayTable'), rows, since);
+    document.getElementById('premiumCard').classList.toggle('hidden', !loggedIn);
+    if (loggedIn) renderPremiumCard(document.getElementById('premiumCard'), currentUser);
   }
 
   // ---------- Reset ----------

@@ -365,7 +365,7 @@ if (!window.__lsNoAds) {
     lastStats = stats;
     renderStats(document.getElementById('guestStats'), stats);
     applyFreeBadges(list, stats);
-    renderDayTable(document.getElementById('guestDays'), rows, null, 14);
+    renderHistoryTable(document.getElementById('guestDays'), rows, null);
   }
 
   async function showSaved(user) {
@@ -383,7 +383,9 @@ if (!window.__lsNoAds) {
       lastStats = stats;
       renderStats(document.getElementById('savedStats'), stats);
       applyFreeBadges(list, stats);
-      renderDayTable(document.getElementById('myDays'), rows, restartDateOf(user), 14);
+      await loadPremium(user);
+      renderHistoryTable(document.getElementById('myDays'), rows, restartDateOf(user));
+      maybeOfferPremium(stats, today);
     } catch (e) {
       document.getElementById('myDays').innerHTML = '<p class="table-empty">Your days could not be loaded right now.</p>';
     }
@@ -498,6 +500,7 @@ if (!window.__lsNoAds) {
       if (data.session) {
         const user = data.session.user;
         if (await syncConfigWithUser(user)) { location.reload(); return; }
+        loadPremium(user);
         const stats = computeStats(await fetchReports(user.id), restartDateOf(user));
         renderStats(document.getElementById('statsBox'), stats);
         applyFreeBadges(list, stats);

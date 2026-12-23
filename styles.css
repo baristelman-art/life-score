@@ -745,3 +745,27 @@ footer .legal-links { font-size: .8rem; margin-top: .9rem; }
 .switch-row input:checked + .switch { background: #FFB547; }
 .switch-row input:checked + .switch::after { transform: translateX(20px); }
 .switch-row input:focus-visible + .switch { outline: 2px solid #FFB547; outline-offset: 2px; }
+
+/* Premium */
+.pay-card { width: min(480px, 94vw); padding: 1.6rem 1.3rem 1.2rem !important; border-radius: 22px !important; max-height: 92vh; overflow-y: auto; }
+.pay-kicker { margin: 0 0 .3rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; color: #FFB547 !important; text-transform: uppercase; }
+.pay-card h2 { margin: 0 0 .8rem; font-size: 1.55rem; line-height: 1.2; }
+.pay-list { list-style: none; padding: 0; margin: 0 0 1.1rem; display: grid; gap: .55rem; }
+.pay-list li { padding-left: 1.5rem; position: relative; font-size: .93rem; line-height: 1.45; }
+.pay-list li::before { content: '✦'; position: absolute; left: 0; color: #FFB547 !important; }
+.plans { display: grid; gap: .6rem; margin-bottom: .9rem; }
+.plan { display: block; position: relative; text-decoration: none; padding: .95rem 1rem; border-radius: 16px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); }
+.plan b { display: block; font-size: 1.15rem; }
+.plan small { opacity: .75; font-size: .85rem; }
+.plan.best { border: 2px solid #FFB547; background: rgba(255,181,71,.10); padding-top: 1.35rem; }
+a.plan:hover { background: rgba(255,181,71,.16); }
+.plan-tag { position: absolute; top: -.7rem; left: 1rem; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: .2rem .6rem; border-radius: 999px; background: #FFB547; color: #1A0F14 !important; }
+.pay-fine { font-size: .74rem; line-height: 1.5; opacity: .7; margin: .8rem 0 0; }
+.pay-fine a { color: #FFB547 !important; }
+.pay-later { display: block; margin: .8rem auto 0; font-size: .85rem; }
+.locked-days { margin-top: .8rem; padding: .75rem .9rem; border-radius: 14px; border: 1px dashed rgba(255,181,71,.45); font-size: .88rem; text-align: center; }
+.locked-days .link-btn { color: #FFB547 !important; text-decoration: underline; }
+.premium-card, .welcome-banner { border-color: rgba(255,181,71,.4) !important; background: linear-gradient(180deg, rgba(255,181,71,.10), rgba(255,181,71,.02)) !important; }
+.premium-card h2, .welcome-banner h2 { margin: .1rem 0 .4rem; }
+.premium-card .btn { margin-top: .8rem; }
+.pro-tag { font-style: normal; font-size: .7rem; font-weight: 700; color: #FFB547 !important; margin-left: .3rem; }
