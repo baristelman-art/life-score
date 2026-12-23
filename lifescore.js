@@ -509,22 +509,29 @@ function daysBetween(a, b) {
   return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 }
 
-function computeStats(rows, sinceDateStr) {
+// frozenDays: days saved by the streak protector (count for the streak, not as check-ins).
+function computeStats(rows, sinceDateStr, frozenDays) {
   const days = rowsByDay(rows, sinceDateStr);
   const todayStr = localDateStr();
   const logged = new Set(days.map(d => d.day));
   const loggedToday = logged.has(todayStr);
+  const frozen = new Set((frozenDays || []).filter(d => !logged.has(d)));
+  const counted = new Set([...logged, ...frozen]);
 
   let streak = 0;
   let cursor = loggedToday ? todayStr : addDaysStr(todayStr, -1);
-  while (logged.has(cursor)) { streak++; cursor = addDaysStr(cursor, -1); }
+  while (counted.has(cursor)) { streak++; cursor = addDaysStr(cursor, -1); }
 
   let best = 0, run = 0, prev = null;
-  days.forEach(({ day }) => {
+  [...counted].sort().forEach(day => {
     run = prev && daysBetween(prev, day) === 1 ? run + 1 : 1;
     best = Math.max(best, run);
     prev = day;
   });
+
+  // Streak protector: yesterday was missed, the day before counted, today not yet logged.
+  const yesterday = addDaysStr(todayStr, -1);
+  const brokenYesterday = !loggedToday && days.length > 0 && !counted.has(yesterday) && counted.has(addDaysStr(todayStr, -2));
 
   const marksByDay = days.map(d => ({ day: d.day, names: new Set(habitNamesFromRow(d.row)) }));
   const jackpots = marksByDay.filter(d => rateDay(d.names).total.jackpot).length;
@@ -540,7 +547,10 @@ function computeStats(rows, sinceDateStr) {
       clean[n] = lastSlip ? daysBetween(lastSlip, last) : daysBetween(first, last) + 1;
     });
   }
-  return { streak, best: Math.max(best, streak), loggedToday, jackpots, clean, slipped, totalDays: days.length };
+  // XP: +10 for every check-in, +1 for every habit you stayed free of that day.
+  const xp = marksByDay.reduce((sum, d) => sum + 10 + Math.max(0, ALL_HABITS.length - d.names.size), 0);
+  return { streak, best: Math.max(best, streak), loggedToday, jackpots, clean, slipped, totalDays: days.length,
+           days: marksByDay, xp, frozen: [...frozen], brokenYesterday, yesterday };
 }
 
 function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
@@ -562,6 +572,7 @@ function renderStats(containerEl, stats) {
       <div class="stat"><b>🎰 ${stats.jackpots}</b><span>${stats.jackpots === 1 ? 'jackpot' : 'jackpots'}</span></div>
     </div>
     <p class="stats-note">${note}</p>
+    ${typeof levelFor === 'function' && stats.xp != null ? `<p class="lvl-chip">Level ${levelFor(stats.xp).num} · <b>${levelFor(stats.xp).name}</b></p>` : ''}
     ${top.length ? `<div class="free-runs">${top.map(([n, d]) => `<span class="free-run"><b>${d}d</b> free of ${n.toLowerCase()}</span>`).join('')}</div>` : ''}`;
   containerEl.classList.remove('hidden');
 }
@@ -1118,7 +1129,8 @@ async function openPaywall(reason) {
     customize: 'Make the list truly yours',
     weekly: 'Keep your Sunday Reset',
     jackpot: 'That was a jackpot day. Keep going.',
-    streak: 'You\u2019re building something real',
+    badges: 'Your badges are waiting',
+    streak: 'Don\u2019t lose what you\u2019ve built',
     default: 'Unlock your full freedom'
   };
   let modal = document.getElementById('payModal');
@@ -1140,7 +1152,7 @@ async function openPaywall(reason) {
       <li><b>Your whole history</b> — every day, every month, not just the last ${FREE_HISTORY_DAYS}.</li>
       <li><b>Sunday Reset</b> — your week in one email, every Sunday.</li>
       <li><b>Your own habits &amp; freedoms</b> — add anything that matters to you.</li>
-      <li><b>Levels, badges &amp; streak protection</b> — arriving in January.</li>
+      <li><b>Badges &amp; streak protection</b> — collect badges, and save your streak twice a month when life gets in the way.</li>
     </ul>
     <div class="plans">
       ${planBtn('yearly', `${PREMIUM.priceYearly} / year`, `just ${PREMIUM.yearlyPerMonth} a month`, true)}
@@ -1203,4 +1215,95 @@ function renderHistoryTable(containerEl, rows, sinceDateStr) {
   if (older > 0) {
     containerEl.insertAdjacentHTML('beforeend', `<div class="locked-days">🔒 ${plural(older, 'older day')} saved. <button class="link-btn" onclick="openPaywall('history')">See your whole history with Premium</button></div>`);
   }
+}
+
+/* ======================================================================
+   Levels, badges & streak protection
+   ====================================================================== */
+
+const LEVELS = [
+  { name: 'Starting Out', xp: 0 }, { name: 'Aware', xp: 100 }, { name: 'Unhooked', xp: 300 },
+  { name: 'Steady', xp: 600 }, { name: 'Free Mind', xp: 1000 }, { name: 'Grounded', xp: 1600 },
+  { name: 'Rising', xp: 2400 }, { name: 'Unshakable', xp: 3400 }, { name: 'Liberated', xp: 4600 },
+  { name: 'Unstoppable', xp: 6000 }
+];
+function levelFor(xp) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1].xp) i++;
+  const next = LEVELS[i + 1] || null;
+  const pct = next ? Math.round(((xp - LEVELS[i].xp) / (next.xp - LEVELS[i].xp)) * 100) : 100;
+  return { num: i + 1, name: LEVELS[i].name, xp, next, pct };
+}
+
+function cameBack(stats) {
+  const d = stats.days || [];
+  for (let i = 0; i + 1 < d.length; i++) {
+    if (daysBetween(d[i].day, d[i + 1].day) === 1 && rateDay(d[i].names).total.index <= 1) return true;
+  }
+  return false;
+}
+function longestComeback(stats) {
+  return Object.entries(stats.clean || {}).filter(([n]) => stats.slipped && stats.slipped.has(n)).reduce((m, [, v]) => Math.max(m, v), 0);
+}
+const BADGES = [
+  { id: 'first', icon: '🎰', name: 'First spin', desc: 'Your first honest check-in.', test: s => s.totalDays >= 1 },
+  { id: 'streak3', icon: '🔥', name: '3 in a row', desc: 'Three days checked in, back to back.', test: s => s.best >= 3 },
+  { id: 'comeback', icon: '🤝', name: 'Came back', desc: 'Logged a rough day — and showed up again the next day.', test: s => cameBack(s) },
+  { id: 'jackpot1', icon: '⭐', name: 'First jackpot', desc: 'Every freedom Excellent in one day.', test: s => s.jackpots >= 1 },
+  { id: 'streak7', icon: '📅', name: 'One full week', desc: 'A 7-day streak.', test: s => s.best >= 7 },
+  { id: 'free7', icon: '🕊️', name: '7 days free', desc: 'A habit that used to show up stayed away for 7 days.', test: s => longestComeback(s) >= 7 },
+  { id: 'level5', icon: '💎', name: 'Free Mind', desc: 'Reached level 5.', test: s => (s.xp || 0) >= 1000 },
+  { id: 'jackpot5', icon: '🌟', name: 'Five jackpots', desc: 'Five perfect days.', test: s => s.jackpots >= 5 },
+  { id: 'streak30', icon: '🏆', name: '30-day streak', desc: 'A month of showing up.', test: s => s.best >= 30 },
+  { id: 'free30', icon: '🦅', name: '30 days free', desc: 'A habit that used to show up stayed away for 30 days.', test: s => longestComeback(s) >= 30 }
+];
+
+const FREEZES_PER_MONTH = 2;
+function frozenDaysOf(user) {
+  const f = user && user.user_metadata && user.user_metadata.ls_freezes;
+  return Array.isArray(f) ? f.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+}
+function freezesLeft(user) {
+  const month = localDateStr().slice(0, 7);
+  return Math.max(0, FREEZES_PER_MONTH - frozenDaysOf(user).filter(d => d.slice(0, 7) === month).length);
+}
+async function protectStreak(user, day) {
+  const list = [...new Set([...frozenDaysOf(user), day])].slice(-24);
+  const { data, error } = await supabaseClient.auth.updateUser({ data: { ls_freezes: list } });
+  if (error) throw error;
+  return data.user;
+}
+
+// Shows a "protect your streak" offer when yesterday was missed (Premium uses it, free sees the paywall).
+function protectorHtml(stats, user) {
+  if (!stats || !stats.brokenYesterday || !user) return '';
+  if (!hasPremium()) {
+    return `<div class="protector"><p><b>🛡 Missed yesterday?</b> Premium can save your streak — twice a month.</p>
+      <button class="btn btn-ghost" onclick="openPaywall('streak')">Protect my streak</button></div>`;
+  }
+  const left = freezesLeft(user);
+  if (!left) return `<div class="protector"><p><b>🛡 No streak protectors left this month.</b> Start fresh today — every honest day counts.</p></div>`;
+  return `<div class="protector"><p><b>🛡 Missed yesterday?</b> Use a streak protector to keep your streak. ${plural(left, 'protector')} left this month.</p>
+    <button class="btn" data-protect="${stats.yesterday}">Protect my streak</button></div>`;
+}
+
+// Level bar + badges. Free: level and earned count; Premium: the full collection.
+function renderProgress(el, stats) {
+  if (!el) return;
+  if (!stats || !stats.totalDays) { el.innerHTML = ''; return; }
+  const lv = levelFor(stats.xp || 0);
+  const earned = BADGES.filter(b => b.test(stats));
+  const levelHtml = `<div class="lvl">
+      <div class="lvl-top"><span class="lvl-num">Level ${lv.num}</span><b>${lv.name}</b><span class="lvl-xp">${lv.xp} XP</span></div>
+      <div class="lvl-bar"><i style="width:${lv.pct}%"></i></div>
+      <p class="lvl-next">${lv.next ? `${lv.next.xp - lv.xp} XP to <b>${lv.next.name}</b> · +10 for every check-in, +1 for every habit you stayed free of` : 'Top level reached. Unstoppable.'}</p>
+    </div>`;
+  const badgesHtml = hasPremium()
+    ? `<div class="badges">${BADGES.map(b => {
+        const got = earned.includes(b);
+        return `<div class="badge${got ? ' got' : ''}" title="${b.desc}"><span class="b-icon">${got ? b.icon : '🔒'}</span><b>${b.name}</b><small>${b.desc}</small></div>`;
+      }).join('')}</div>`
+    : `<div class="badges-locked"><p>🏅 You've earned <b>${earned.length} of ${BADGES.length}</b> badges.</p>
+        <button class="link-btn" onclick="openPaywall('badges')">See your badge collection with Premium</button></div>`;
+  el.innerHTML = levelHtml + `<h3 class="clean-head">Badges</h3>` + badgesHtml;
 }

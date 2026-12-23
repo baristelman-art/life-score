@@ -379,7 +379,7 @@ if (!window.__lsNoAds) {
     setHeaderAuth(true);
     try {
       const rows = await fetchReports(user.id);
-      const stats = computeStats(rows, restartDateOf(user));
+      const stats = computeStats(rows, restartDateOf(user), frozenDaysOf(user));
       lastStats = stats;
       renderStats(document.getElementById('savedStats'), stats);
       applyFreeBadges(list, stats);
@@ -500,9 +500,17 @@ if (!window.__lsNoAds) {
       if (data.session) {
         const user = data.session.user;
         if (await syncConfigWithUser(user)) { location.reload(); return; }
-        loadPremium(user);
-        const stats = computeStats(await fetchReports(user.id), restartDateOf(user));
+        await loadPremium(user);
+        const stats = computeStats(await fetchReports(user.id), restartDateOf(user), frozenDaysOf(user));
         renderStats(document.getElementById('statsBox'), stats);
+        const pBox = document.getElementById('statsBox');
+        pBox.insertAdjacentHTML('afterbegin', protectorHtml(stats, user));
+        pBox.onclick = async e => {
+          const b = e.target.closest('[data-protect]');
+          if (!b) return;
+          b.disabled = true;
+          try { await protectStreak(user, b.dataset.protect); location.reload(); } catch (err) { b.disabled = false; }
+        };
         applyFreeBadges(list, stats);
       } else if (guestRows().length) {
         const stats = computeStats(guestRows(), null);

@@ -122,7 +122,9 @@ if (!window.__lsNoAds) {
 
     <div class="card">
       <h2>Your freedom stats</h2>
+      <div id="protectorSlot"></div>
       <div id="statsStrip"></div>
+      <div id="progress"></div>
       <h3 class="clean-head">Days free, habit by habit</h3>
       <div id="cleanList"></div>
     </div>
@@ -356,8 +358,18 @@ if (!window.__lsNoAds) {
       card.innerHTML = `<div class="cta-row"><p>You haven't spun today.</p><a class="btn btn-gold" href="index.html#picker">🎰 Spin today's reels</a></div>`;
     }
 
-    const stats = computeStats(rows, since);
+    const stats = computeStats(rows, since, loggedIn ? frozenDaysOf(currentUser) : []);
     renderStats(document.getElementById('statsStrip'), stats);
+    renderProgress(document.getElementById('progress'), stats);
+    const slot = document.getElementById('protectorSlot');
+    slot.innerHTML = loggedIn ? protectorHtml(stats, currentUser) : '';
+    slot.onclick = async e => {
+      const b = e.target.closest('[data-protect]');
+      if (!b) return;
+      b.disabled = true;
+      try { currentUser = await protectStreak(currentUser, b.dataset.protect); await loadAndShow(currentUser); }
+      catch (err) { b.disabled = false; slot.insertAdjacentHTML('beforeend', '<p class="msg error">Could not save — try again.</p>'); }
+    };
     renderCleanList(document.getElementById('cleanList'), stats);
     renderHistoryTable(document.getElementById('dayTable'), rows, since);
     document.getElementById('premiumCard').classList.toggle('hidden', !loggedIn);
