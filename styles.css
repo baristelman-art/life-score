@@ -734,3 +734,14 @@ a.header-auth-btn { text-decoration: none; display: inline-flex; align-items: ce
 .optout { margin-top: .6rem; }
 .optout p { margin-top: 0; }
 footer .legal-links { font-size: .8rem; margin-top: .9rem; }
+
+/* Email switches */
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+.switch-row span { display: flex; flex-direction: column; gap: .15rem; }
+.switch-row small { font-size: .82rem; opacity: .7; }
+.switch-row input { position: absolute; opacity: 0; pointer-events: none; }
+.switch { flex: 0 0 48px; height: 28px; border-radius: 999px; background: rgba(255,255,255,.14); position: relative; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #F6EFE6; transition: transform .2s; }
+.switch-row input:checked + .switch { background: #FFB547; }
+.switch-row input:checked + .switch::after { transform: translateX(20px); }
+.switch-row input:focus-visible + .switch { outline: 2px solid #FFB547; outline-offset: 2px; }

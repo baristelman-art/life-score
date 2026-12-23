@@ -369,6 +369,7 @@ if (!window.__lsNoAds) {
   }
 
   async function showSaved(user) {
+    syncEmailPrefs(user);
     const { error } = await saveToday(user.id, marked);
     if (error) throw new Error(error.message);
     document.getElementById('joinCard').classList.add('hidden');

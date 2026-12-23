@@ -146,6 +146,12 @@ if (!window.__lsNoAds) {
       </div>
     </details>
 
+    <div class="card hidden" id="emailCard">
+      <a id="emails"></a>
+      <h2>Emails</h2>
+      <div id="emailSettings"></div>
+    </div>
+
     <div class="reset-zone" id="resetZone">
       <p>Want a fresh start?</p>
       <button class="btn btn-ghost" onclick="openResetModal()">Reset…</button>
@@ -271,6 +277,7 @@ if (!window.__lsNoAds) {
 
   async function loadAndShow(user) {
     currentUser = user;
+    syncEmailPrefs(user);
     try {
       render(await fetchReports(user.id));
     } catch (err) {
@@ -285,6 +292,8 @@ if (!window.__lsNoAds) {
     document.getElementById('loginView').classList.toggle('hidden', loggedIn);
     document.getElementById('daysView').classList.remove('hidden');
     document.getElementById('resetZone').classList.toggle('hidden', !loggedIn);
+    document.getElementById('emailCard').classList.toggle('hidden', !loggedIn);
+    if (loggedIn) renderEmailSettings(document.getElementById('emailSettings'), currentUser);
     document.getElementById('rulesCard').open = !loggedIn;
     setHeaderAuth(loggedIn);
 

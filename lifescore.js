@@ -1009,3 +1009,41 @@ async function shareReels(today, stats, btn) {
     if (btn) btn.disabled = false;
   }
 }
+
+/* ======================================================================
+   Email settings — evening reminder + Sunday Reset
+   ====================================================================== */
+
+function userTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch (e) { return 'America/New_York'; }
+}
+// Keeps the account's email and time zone current, so reminders arrive at 8 pm local time.
+async function syncEmailPrefs(user) {
+  if (!user || !user.email) return;
+  try {
+    await supabaseClient.from('email_prefs').upsert({ user_id: user.id, email: user.email, tz: userTimeZone(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  } catch (e) { /* emails are optional */ }
+}
+async function renderEmailSettings(containerEl, user) {
+  if (!containerEl || !user) return;
+  let prefs = { remind: true, weekly: true };
+  try {
+    const { data } = await supabaseClient.from('email_prefs').select('remind, weekly').eq('user_id', user.id).maybeSingle();
+    if (data) prefs = data;
+  } catch (e) {}
+  containerEl.innerHTML = `
+    <label class="switch-row"><span><b>Evening reminder</b><small>8 pm your time — only if you haven't checked in yet.</small></span>
+      <input type="checkbox" data-pref="remind" ${prefs.remind ? 'checked' : ''}><i class="switch"></i></label>
+    <label class="switch-row"><span><b>Sunday Reset</b><small>Your week in one email, Sunday evening.</small></span>
+      <input type="checkbox" data-pref="weekly" ${prefs.weekly ? 'checked' : ''}><i class="switch"></i></label>
+    <p class="msg" id="emailMsg"></p>`;
+  containerEl.onchange = async e => {
+    const key = e.target.dataset.pref;
+    if (!key) return;
+    const msg = containerEl.querySelector('#emailMsg');
+    const { error } = await supabaseClient.from('email_prefs').update({ [key]: e.target.checked }).eq('user_id', user.id);
+    msg.textContent = error ? 'Could not save — try again.' : 'Saved.';
+    msg.className = 'msg ' + (error ? 'error' : 'success');
+    if (error) e.target.checked = !e.target.checked;
+  };
+}
