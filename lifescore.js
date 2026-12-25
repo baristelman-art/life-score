@@ -9,27 +9,47 @@
    ====================================================================== */
 
 const DEFAULT_FREEDOMS = [
-  { key: 'mental',    short: 'Mental',    label: 'Be Mentally Free',    emoji: '🧠', color: '#3FA9FF',
-    items: ['Overthinking about others', 'Comparing myself to others', 'Negative self-talk', 'Dwelling on the past', 'Worrying about the future', 'Constant complaining'] },
-  { key: 'financial', short: 'Financial', label: 'Be Financially Free', emoji: '💰', color: '#FFD23F',
-    items: ['Lack of focus at work', 'Skipped learning anything new', 'Impulse spending', 'Buying things to feel better', 'Sports betting & gambling'] },
-  { key: 'physical',  short: 'Physical',  label: 'Be Physically Free',  emoji: '💪', color: '#39FF88',
-    items: ['Sedentary lifestyle', 'Overeating', 'Eating junk food', 'Sugar & soda', 'Smoking or vaping', 'Alcohol or drugs', 'Poor posture'] },
-  { key: 'time',      short: 'Time',      label: 'Be Time-Free',        emoji: '⏳', color: '#B45CFF',
-    items: ['Procrastination', 'Doomscrolling', 'Binge-watching', 'Excessive gaming', 'Late-night screen time'] },
-  { key: 'social',    short: 'Social',    label: 'Be Socially Free',    emoji: '🤝', color: '#22F0E6',
-    items: ['Judging others', 'Gossiping', 'People-pleasing', 'Lack of boundaries', 'Talking too much', 'Isolating myself'] }
+  { key: 'mental',    short: 'Mind',   label: 'Mind',           emoji: '🧠', color: '#3FA9FF',
+    items: ['Overthinking what others think', 'Comparing myself to others', 'Negative self-talk', 'Dwelling on the past', 'Worrying about the future', 'Complaining'] },
+  { key: 'financial', short: 'Money',  label: 'Money & career', emoji: '💰', color: '#FFD23F',
+    items: ['Losing focus at work', 'Learned nothing new', 'Impulse buying', 'Shopping to feel better', 'Sports betting & gambling'] },
+  { key: 'physical',  short: 'Body',   label: 'Body',           emoji: '💪', color: '#39FF88',
+    items: ['Barely moved all day', 'Overeating', 'Junk food', 'Sugar & soda', 'Smoking or vaping', 'Drinking or drugs', 'Slouching'] },
+  { key: 'time',      short: 'Time',   label: 'Time',           emoji: '⏳', color: '#B45CFF',
+    items: ['Procrastinating', 'Doomscrolling', 'Binge-watching', 'Gaming for hours', 'Screens late at night'] },
+  { key: 'social',    short: 'Social', label: 'Social life',    emoji: '🤝', color: '#22F0E6',
+    items: ['Judging others', 'Gossiping', 'People-pleasing', 'Not setting boundaries', 'Talking over people', 'Isolating myself'] }
 ];
 
 // Older habit names, so days saved before the rename still show up.
 const HABIT_ALIASES = {
-  'Unnecessary spending': ['Impulse spending'],
+  // December 2026 wording pass
+  'Overthinking what others think': ['Overthinking what others think'],
+  'Complaining': ['Complaining'],
+  'Losing focus at work': ['Losing focus at work'],
+  'Learned nothing new': ['Learned nothing new'],
+  'Impulse spending': ['Impulse buying'],
+  'Shopping to feel better': ['Shopping to feel better'],
+  'Barely moved all day': ['Barely moved all day'],
+  'Junk food': ['Junk food'],
+  'Alcohol or drugs': ['Drinking or drugs'],
+  'Slouching': ['Slouching'],
+  'Procrastinating': ['Procrastinating'],
+  'Gaming for hours': ['Gaming for hours'],
+  'Screens late at night': ['Screens late at night'],
+  'Not setting boundaries': ['Not setting boundaries'],
+  'Talking too much': ['Talking over people'],
+  // '&' was dropped from custom lists before
+  'Sugar soda': ['Sugar & soda'],
+  'Sports betting gambling': ['Sports betting & gambling'],
+  // older names
+  'Unnecessary spending': ['Impulse buying'],
   'Gambling': ['Sports betting & gambling'],
-  'Smoking, alcohol, or drugs': ['Smoking or vaping', 'Alcohol or drugs'],
+  'Smoking, alcohol, or drugs': ['Smoking or vaping', 'Drinking or drugs'],
   'Wasting time on TV and the internet': ['Doomscrolling', 'Binge-watching'],
   'Inability to say no': ['People-pleasing'],
-  'Overvaluing material things': ['Buying things to feel better'],
-  'Neglecting self-development': ['Skipped learning anything new'],
+  'Overvaluing material things': ['Shopping to feel better'],
+  'Neglecting self-development': ['Learned nothing new'],
   'Prejudice': ['Judging others']
 };
 
@@ -42,6 +62,7 @@ const TOTAL_REEL = { key: 'total', short: 'Total', label: 'Total', emoji: '⭐',
    in the account too, so it follows them to every device.
    ---------------------------------------------------------------------- */
 const CONFIG_KEY = 'ls-config';
+const FREE_CUSTOM_HABITS = 1;
 const MAX_FREEDOMS = 8, MAX_ITEMS = 12;
 const FREEDOM_COLORS = ['#3FA9FF', '#FFD23F', '#39FF88', '#B45CFF', '#22F0E6', '#FF8A4C', '#FF5C8A', '#9BE15D'];
 let FREEDOMS, REELS, ALL_HABITS;
@@ -49,6 +70,12 @@ let FREEDOMS, REELS, ALL_HABITS;
 function cleanText(t, max) {
   return String(t || '').replace(/[<>"'`&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
+// Saved lists made with the old default names get the new names.
+const OLD_LABELS = { 'Be Mentally Free': ['Mind', 'Mind'], 'Be Financially Free': ['Money & career', 'Money'],
+  'Money career': ['Money & career', 'Money'], 'Be Physically Free': ['Body', 'Body'], 'Be Time-Free': ['Time', 'Time'], 'Be Socially Free': ['Social life', 'Social'] };
+const DEFAULT_LABELS = new Set(DEFAULT_FREEDOMS.map(f => f.label));
+const DEFAULT_NAMES = new Set(DEFAULT_FREEDOMS.flatMap(f => f.items));
+function renamed(n) { const a = HABIT_ALIASES[n]; return a && a.length === 1 ? a[0] : n; }
 // Returns a safe copy of a saved list, or null if it isn't usable.
 function sanitizeFreedoms(list) {
   if (!Array.isArray(list) || !list.length || list.length > MAX_FREEDOMS) return null;
@@ -56,13 +83,15 @@ function sanitizeFreedoms(list) {
   const out = [];
   for (const f of list) {
     if (!f || !Array.isArray(f.items)) return null;
-    const items = f.items.map(n => cleanText(n, 60)).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, MAX_ITEMS);
+    const items = f.items.map(n => { const r = renamed(n); return DEFAULT_NAMES.has(r) ? r : cleanText(r, 60); }).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, MAX_ITEMS);
     if (!items.length) return null;
-    const label = cleanText(f.label, 32) || 'My freedom';
+    const oldDefault = OLD_LABELS[f.label];
+    const rawLabel = oldDefault ? oldDefault[0] : f.label;
+    const label = (DEFAULT_LABELS.has(rawLabel) ? rawLabel : cleanText(rawLabel, 32)) || 'My freedom';
     out.push({
       key: cleanText(f.key, 24) || ('c' + out.length),
       label,
-      short: cleanText(f.short, 12) || shortFromLabel(label),
+      short: (oldDefault ? oldDefault[1] : cleanText(f.short, 12)) || shortFromLabel(label),
       emoji: cleanText(f.emoji, 8) || '✨',
       color: /^#[0-9a-fA-F]{6}$/.test(f.color || '') ? f.color : FREEDOM_COLORS[out.length % FREEDOM_COLORS.length],
       items
@@ -150,7 +179,7 @@ function habitNamesFromRow(row) {
   const valid = new Set(ALL_HABITS);
   const names = (row && row.habits || []).flatMap(h => {
     const n = h && h.name;
-    return HABIT_ALIASES[n] || [n];
+    return valid.has(n) ? [n] : (HABIT_ALIASES[n] || [n]);
   });
   return [...new Set(names.filter(n => valid.has(n)))];
 }
@@ -417,19 +446,31 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
 }
 
-// Returns { user, isNewAccount }.
-async function signInOrSignUp(email, password) {
+// Returns { user, isNewAccount }. A new account needs the password typed twice:
+// without a matching confirmPassword it throws an error with code 'NEED_CONFIRM'.
+async function signInOrSignUp(email, password, confirmPassword) {
   if (!isValidEmail(email)) throw new Error('Enter a valid email address.');
   if (!password || password.length < 6) throw new Error('Password needs at least 6 characters.');
 
   const { data: signInData, error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (!signInError && signInData && signInData.user) return { user: signInData.user, isNewAccount: false };
 
+  if (!confirmPassword) {
+    const e = new Error('New here? Type your password again to create your account. Already a member? Check your password, or tap "Forgot password?".');
+    e.code = 'NEED_CONFIRM';
+    throw e;
+  }
+  if (confirmPassword !== password) {
+    const e = new Error('The two passwords don\u2019t match. Please type them again.');
+    e.code = 'NEED_CONFIRM';
+    throw e;
+  }
+
   const { data: signUpData, error: signUpError } = await supabaseClient.auth.signUp({ email, password });
   const alreadyRegistered = (signUpError && /already|registered|exists/i.test(signUpError.message || ''))
     || (signUpData && signUpData.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0);
   if (alreadyRegistered) {
-    throw new Error('That email already has an account and the password doesn\'t match. Tap "Forgot password?" below.');
+    throw new Error('Wrong password for this email. Try again or tap "Forgot password?" below.');
   }
   if (signUpError) throw new Error(signUpError.message);
   if (!signUpData || !signUpData.session) {
@@ -444,17 +485,18 @@ async function sendResetCode(email) {
   if (error) {
     const m = (error.message || '').toLowerCase();
     if (m.includes('signup') || m.includes('not found') || m.includes('not allowed')) {
-      throw new Error('There is no account with that email yet — just pick a password to join.');
+      throw new Error('No account with that email yet. Choose a password to join.');
     }
     if (m.includes('rate') || m.includes('seconds')) throw new Error('Too many codes requested — wait a minute and try again.');
     throw new Error(error.message);
   }
 }
 
-async function resetWithCode(email, code, newPassword) {
+async function resetWithCode(email, code, newPassword, confirmPassword) {
   const token = String(code || '').replace(/\D/g, '');
   if (token.length < 6) throw new Error('Enter the 6-digit code from the email.');
   if (!newPassword || newPassword.length < 6) throw new Error('New password needs at least 6 characters.');
+  if (confirmPassword !== newPassword) throw new Error('The two passwords don\u2019t match. Please type them again.');
   const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: 'email' });
   if (error || !data || !data.user) throw new Error("That code didn't work — check it or request a new one.");
   const { data: upd, error: updError } = await supabaseClient.auth.updateUser({ password: newPassword });
@@ -559,9 +601,9 @@ function renderStats(containerEl, stats) {
   if (!containerEl) return;
   if (!stats || !stats.totalDays) { containerEl.innerHTML = ''; containerEl.classList.add('hidden'); return; }
   let note;
-  if (stats.loggedToday) note = 'Logged today — your streak is safe. Bad days count too: honesty keeps it alive.';
-  else if (stats.streak > 0) note = `Spin today to keep your 🔥 ${stats.streak}-day streak going.`;
-  else note = 'Start a new streak today. Every honest day counts — good or bad.';
+  if (stats.loggedToday) note = 'Checked in today — your streak is safe. Rough days count too: honesty keeps it alive.';
+  else if (stats.streak > 0) note = `Check in today to keep your 🔥 ${stats.streak}-day streak going.`;
+  else note = 'Start a new streak today. Every honest day counts, good or bad.';
 
   // Comeback runs: habits that showed up before and are clean again — the ones that matter.
   const top = Object.entries(stats.clean).filter(([n, d]) => d >= 1 && stats.slipped.has(n)).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -586,7 +628,7 @@ function renderCleanList(containerEl, stats) {
       <p class="clean-title">${f.emoji} ${f.label}</p>
       ${f.items.map(n => {
         const d = stats.clean[n] || 0;
-        return `<div class="clean-row"><span>${n}</span><b class="${d ? 'on' : 'zero'}">${d ? plural(d, 'day') + ' free' : 'showed up last'}</b></div>`;
+        return `<div class="clean-row"><span>${n}</span><b class="${d ? 'on' : 'zero'}">${d ? plural(d, 'day') + ' free' : 'back to day 0'}</b></div>`;
       }).join('')}
     </div>`).join('');
 }
@@ -607,8 +649,8 @@ function resultLine(today) {
   const excellent = FREEDOMS.filter(f => today[f.key].index === 4).length;
   const i = today.total.index;
   if (i >= 3) return `Strong day — ${excellent} of 5 freedoms Excellent. Keep the momentum.`;
-  if (i === 2) return `Solid. ${excellent} of 5 freedoms Excellent. You showed up and told the truth — that's how change starts.`;
-  return 'Rough day? You still showed up. Honesty keeps your streak alive — tomorrow is a new spin.';
+  if (i === 2) return `Solid day. ${excellent} of 5 freedoms Excellent. You showed up and told the truth — that's how change starts.`;
+  return 'Rough day? You still showed up, and that keeps your streak alive. Tomorrow is a fresh spin.';
 }
 
 /* ======================================================================
@@ -733,6 +775,10 @@ function openCustomizer() {
     if (again) again.focus();
   }
 
+  // Free: one habit of your own. Premium: as many as you like, plus new freedoms.
+  const customCount = () => state.reduce((n, f) => n + f.items.filter(x => !DEFAULT_NAMES.has(x)).length, 0);
+  const canAddHabit = () => hasPremium() || customCount() < FREE_CUSTOM_HABITS;
+
   modal.onclick = e => {
     if (e.target === modal) { modal.classList.add('hidden'); return; }
     const btn = e.target.closest('[data-act]');
@@ -740,7 +786,7 @@ function openCustomizer() {
     const group = btn.closest('.cfg-group');
     const i = group ? +group.dataset.i : -1;
     const act = btn.dataset.act;
-    if ((act === 'add-item' || act === 'add-freedom') && !hasPremium()) { openPaywall('customize'); return; }
+    if ((act === 'add-item' && !canAddHabit()) || (act === 'add-freedom' && !hasPremium())) { openPaywall('customize'); return; }
     if (act === 'del-item') { state[i].items.splice(+btn.dataset.j, 1); render(); }
     else if (act === 'add-item') addItem(group);
     else if (act === 'del-freedom') {
@@ -769,7 +815,7 @@ function openCustomizer() {
   modal.onkeydown = e => {
     if (e.key === 'Enter' && e.target.classList.contains('cfg-new')) {
       e.preventDefault();
-      if (!hasPremium()) { openPaywall('customize'); return; }
+      if (!canAddHabit()) { openPaywall('customize'); return; }
       addItem(e.target.closest('.cfg-group'));
     }
     if (e.key === 'Escape') modal.classList.add('hidden');
@@ -795,7 +841,7 @@ function openCustomizer() {
   const intro = modal.querySelector('.cfg-intro');
   intro.innerHTML = hasPremium()
     ? 'Keep what fits your life, remove what doesn\u2019t, add your own. Every freedom is one reel.'
-    : 'Remove anything that doesn\u2019t fit your life. <b>Adding your own habits and freedoms is ✨ Premium.</b> Every freedom is one reel.';
+    : 'Remove anything that doesn\u2019t fit your life, and add <b>one habit of your own for free</b>. More habits and new freedoms are ✨ Premium. Every freedom is one reel.';
   modal.classList.remove('hidden');
 }
 
@@ -806,34 +852,34 @@ function openCustomizer() {
    ====================================================================== */
 
 const INSIGHTS = {
-  'Overthinking about others': ['Replaying what others think feels like problem-solving, but your brain is mostly guessing — and guessing keeps the loop running.', 'When it starts, ask: "Is this mine to fix?" If not, name one thing that is, and do that instead.'],
+  'Overthinking what others think': ['Replaying what others think feels like problem-solving, but your brain is mostly guessing — and guessing keeps the loop running.', 'When it starts, ask: "Is this mine to fix?" If not, name one thing that is, and do that instead.'],
   'Comparing myself to others': ['Comparison measures your behind-the-scenes against everyone else\'s highlight reel. It\'s never a fair fight.', 'Compare yourself to who you were 30 days ago — and write one thing that\'s better.'],
   'Negative self-talk': ['The voice that criticizes you is usually trying to protect you — it just uses the worst possible words.', 'Catch one harsh thought and rewrite it the way you\'d say it to a friend.'],
   'Dwelling on the past': ['Your mind returns to old moments because it wants a different ending. It can\'t get one — but you can get a lesson.', 'Write the lesson in one sentence. Then close the file.'],
   'Worrying about the future': ['Worry feels like preparing, but it\'s rehearsing pain you may never meet.', 'Set a 10-minute "worry window" tomorrow. Outside of it, write the worry down and save it for later.'],
-  'Constant complaining': ['Complaining gives a quick sense of relief and connection — then leaves you feeling more stuck.', 'Every time you complain tomorrow, add one thing you can actually do about it.'],
-  'Lack of focus at work': ['Focus isn\'t a personality trait — it\'s mostly what\'s in front of you. Every notification is a tiny withdrawal.', 'Pick your one most important task and give it 25 phone-free minutes first thing.'],
-  'Skipped learning anything new': ['Growth compounds quietly. Ten minutes a day is 60 hours a year — a whole new skill.', 'Swap one scroll session for 10 minutes of a book, course or podcast you chose on purpose.'],
-  'Impulse spending': ['The buzz comes from clicking "buy", not from owning it. That\'s why it fades so fast.', 'Use the 48-hour rule: leave it in the cart for two days. Most things lose their pull.'],
-  'Buying things to feel better': ['Shopping can numb a feeling for an hour — the feeling is still there when the package arrives.', 'Before you buy, name the feeling. Then ask what that feeling actually needs.'],
+  'Complaining': ['Complaining gives a quick sense of relief and connection — then leaves you feeling more stuck.', 'Every time you complain tomorrow, add one thing you can actually do about it.'],
+  'Losing focus at work': ['Focus isn\'t a personality trait — it\'s mostly what\'s in front of you. Every notification is a tiny withdrawal.', 'Pick your one most important task and give it 25 phone-free minutes first thing.'],
+  'Learned nothing new': ['Growth compounds quietly. Ten minutes a day is 60 hours a year — a whole new skill.', 'Swap one scroll session for 10 minutes of a book, course or podcast you chose on purpose.'],
+  'Impulse buying': ['The buzz comes from clicking "buy", not from owning it. That\'s why it fades so fast.', 'Try the 48-hour rule: leave it in your cart for two days. Most things lose their pull.'],
+  'Shopping to feel better': ['Shopping can numb a feeling for an hour — the feeling is still there when the package arrives.', 'Before you buy, name the feeling. Then ask what that feeling actually needs.'],
   'Sports betting & gambling': ['Near-misses and "almost won" moments light up the brain like real wins — that\'s what makes it so hard to stop.', 'Remove one app or set a deposit limit tonight. If it feels out of control, 1-800-GAMBLER is free and confidential.'],
-  'Sedentary lifestyle': ['Your body is built to move every hour. Long sitting drains energy more than tiredness does.', 'Set a reminder: stand up and walk for 3 minutes every hour tomorrow.'],
+  'Barely moved all day': ['Your body is built to move. Sitting for hours drains your energy more than being tired does.', 'Set a reminder: stand up and walk for 3 minutes every hour tomorrow.'],
   'Overeating': ['Fullness signals take about 20 minutes to reach your brain — fast eating outruns them.', 'Put your fork down between bites at one meal tomorrow and notice when you\'re actually satisfied.'],
-  'Eating junk food': ['Junk food is engineered to hit a "bliss point" that whole foods can\'t match — it\'s not a willpower problem.', 'Don\'t ban anything. Just add one real-food snack you actually like to your day.'],
+  'Junk food': ['Junk food is engineered to hit a "bliss point" that whole foods can\'t match — it\'s not a willpower problem.', 'Don\'t ban anything. Just add one real-food snack you actually like to your day.'],
   'Sugar & soda': ['A sugar spike brings a crash two hours later — and the crash asks for more sugar.', 'Swap one soda for sparkling water with fruit tomorrow.'],
   'Smoking or vaping': ['Cravings peak and pass in about 3–5 minutes. You only have to outlast one wave at a time.', 'When a craving hits, delay 5 minutes and drink a glass of water. Free help: 1-800-QUIT-NOW.'],
-  'Alcohol or drugs': ['Substances borrow tomorrow\'s energy and mood to pay for tonight\'s relief.', 'Plan tomorrow evening in advance — what you\'ll drink and do instead. Free help: SAMHSA 1-800-662-4357.'],
-  'Poor posture': ['Slouching compresses your breathing and can make you feel more tired and less confident.', 'Every time you unlock your phone tomorrow, roll your shoulders back once.'],
-  'Procrastination': ['Procrastination is about avoiding a feeling, not the task — boredom, fear of doing it badly, or not knowing where to start.', 'Shrink the task until it\'s silly-small: "open the document" counts. Start there.'],
+  'Drinking or drugs': ['Substances borrow tomorrow\'s energy and mood to pay for tonight\'s relief.', 'Plan tomorrow evening in advance — what you\'ll drink and do instead. Free help: SAMHSA 1-800-662-4357.'],
+  'Slouching': ['Slouching compresses your breathing and can make you feel more tired and less confident.', 'Every time you unlock your phone tomorrow, roll your shoulders back once.'],
+  'Procrastinating': ['Procrastination is about avoiding a feeling, not the task — boredom, fear of doing it badly, or not knowing where to start.', 'Shrink the task until it\'s silly-small: "open the document" counts. Start there.'],
   'Doomscrolling': ['Feeds are designed with no bottom so there\'s never a natural place to stop. Your brain keeps looking for the next "reward".', 'Move your most-scrolled app off your home screen tomorrow. One extra tap breaks the autopilot.'],
   'Binge-watching': ['Autoplay removes the decision to stop — and decisions are where your choice lives.', 'Turn off autoplay and decide the number of episodes before you start.'],
-  'Excessive gaming': ['Games give clear goals and instant progress — things real life rarely offers, which is why they pull so hard.', 'Set an end time before you start and put a real-life "level" next to it — one thing to finish after.'],
-  'Late-night screen time': ['Late screens push your sleep later and make tomorrow harder in every other freedom.', 'Charge your phone outside the bedroom tonight — or at least across the room.'],
+  'Gaming for hours': ['Games give clear goals and instant progress — things real life rarely offers, which is why they pull so hard.', 'Set an end time before you start and put a real-life "level" next to it — one thing to finish after.'],
+  'Screens late at night': ['Late-night screens push your sleep back — and a short night makes everything harder tomorrow.', 'Charge your phone outside the bedroom tonight — or at least across the room.'],
   'Judging others': ['Quick judgments save the brain effort, but they shrink your world and your relationships.', 'Next time you judge someone, think of one reason they might be doing their best.'],
   'Gossiping': ['Gossip creates a quick bond — but people quietly wonder what you say about them.', 'When the conversation turns, ask a question about something you both care about instead.'],
   'People-pleasing': ['Saying yes to everyone often means saying no to yourself. Resentment is the bill that arrives later.', 'Tomorrow, try "Let me check and get back to you" before any yes.'],
-  'Lack of boundaries': ['Boundaries aren\'t walls — they\'re instructions for how people can stay close to you.', 'Pick one small boundary and say it calmly, without a long explanation.'],
-  'Talking too much': ['Talking fills silence, but listening is what makes people feel close to you.', 'In one conversation tomorrow, ask a question and let the silence after the answer last a few seconds.'],
+  'Not setting boundaries': ['Boundaries aren\'t walls — they\'re instructions for how people can stay close to you.', 'Pick one small boundary and say it calmly, without a long explanation.'],
+  'Talking over people': ['Jumping in feels like connecting, but people feel closest to whoever really listens.', 'In one conversation tomorrow, let the other person finish — then wait two seconds before you answer.'],
   'Isolating myself': ['Pulling away feels safe in the moment, but loneliness grows in the quiet.', 'Send one message to someone you like — no reason needed. "Thought of you" is enough.']
 };
 
@@ -1076,25 +1122,60 @@ async function renderEmailSettings(containerEl, user) {
    ====================================================================== */
 
 const PREMIUM = {
-  monthly: 'https://buy.stripe.com/7sY8wO2YL25gaDlcT1cV200',   // $6.99 / month, 7-day trial (LIVE)
-  yearly: 'https://buy.stripe.com/3cI6oG2YL5hs5j106fcV201',    // $39.99 / year, 7-day trial (LIVE)
+  monthly: 'https://buy.stripe.com/7sY8wO2YL25gaDlcT1cV200',   // $6.99 / month, no Stripe trial (LIVE)
+  yearly: 'https://buy.stripe.com/3cI6oG2YL5hs5j106fcV201',    // $39.99 / year, no Stripe trial (LIVE)
   portal: 'https://billing.stripe.com/p/login/7sY8wO2YL25gaDlcT1cV200',    // customer portal login (LIVE)
-  priceMonthly: '$6.99', priceYearly: '$39.99', yearlyPerMonth: '$3.33', trialDays: 7
+  priceMonthly: '$6.99', priceYearly: '$39.99', yearlyPerMonth: '$3.33'
 };
 const FREE_HISTORY_DAYS = 7;
-let premiumState = { premium: false, row: null };
+// Every new account gets Premium free for its first 7 days — no card. Then it drops back to free.
+const FREE_TRIAL_DAYS = 7;
+let premiumState = { premium: false, row: null, trial: false, trialEnd: null };
+
+function freeTrialEnd(user) {
+  const t = user && Date.parse(user.created_at || '');
+  return t ? new Date(t + FREE_TRIAL_DAYS * 86400000) : null;
+}
+function trialDaysLeft() {
+  if (!premiumState.trial || !premiumState.trialEnd) return 0;
+  return Math.max(1, Math.ceil((premiumState.trialEnd - Date.now()) / 86400000));
+}
 
 function isPremiumRow(row) {
   return !!row && ['trialing', 'active', 'past_due'].includes(row.status);
 }
 async function loadPremium(user) {
-  premiumState = { premium: false, row: null };
+  premiumState = { premium: false, row: null, trial: false, trialEnd: null };
   if (!user) return premiumState;
   try {
     const { data } = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).maybeSingle();
-    premiumState = { premium: isPremiumRow(data), row: data || null };
+    premiumState.row = data || null;
+    premiumState.premium = isPremiumRow(data);
   } catch (e) { /* treat as free */ }
+  const end = freeTrialEnd(user);
+  premiumState.trialEnd = end;
+  if (!premiumState.premium && end && end > new Date()) { premiumState.premium = true; premiumState.trial = true; }
   return premiumState;
+}
+
+// The free week just ended (and they didn't subscribe): show "what you'd keep" once.
+function maybeShowTrialEnded(user) {
+  const end = premiumState.trialEnd;
+  if (premiumState.premium || !user || !end) return;
+  const since = Date.now() - end;
+  if (since < 0 || since > 21 * 86400000) return;
+  const key = 'ls-trial-ended-' + user.id;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { return; }
+  setTimeout(() => openPaywall('trialEnded'), 1200);
+}
+
+// "2 days of free Premium left" — the last few days of the free week.
+function trialNoticeHtml() {
+  if (!premiumState.trial) return '';
+  const left = trialDaysLeft();
+  if (left > 3) return `<div class="trial-chip">✨ Premium is on — free for ${plural(left, 'more day')}. No card needed.</div>`;
+  return `<div class="trial-notice"><p><b>⏳ ${left === 1 ? 'Last day' : plural(left, 'day') + ' left'} of free Premium.</b> Keep your badges, full history, streak protector and your own habits.</p>
+    <button class="btn" onclick="openPaywall('trialEnding')">Keep Premium</button></div>`;
 }
 function hasPremium() { return premiumState.premium; }
 
@@ -1126,9 +1207,11 @@ async function openPaywall(reason) {
   } catch (e) {}
   const headlines = {
     history: 'See every day, not just this week',
-    customize: 'Make the list truly yours',
+    customize: 'Add as many habits as you want',
     weekly: 'Keep your Sunday Reset',
     jackpot: 'That was a jackpot day. Keep going.',
+    trialEnding: 'Keep everything you\u2019ve unlocked',
+    trialEnded: 'Your free Premium week is over',
     badges: 'Your badges are waiting',
     streak: 'Don\u2019t lose what you\u2019ve built',
     default: 'Unlock your full freedom'
@@ -1145,8 +1228,10 @@ async function openPaywall(reason) {
   const planBtn = (plan, label, sub, best) => user && ready
     ? `<a class="plan${best ? ' best' : ''}" data-plan="${plan}" href="${checkoutUrl(plan, user)}">${best ? '<span class="plan-tag">Best value · save 52%</span>' : ''}<b>${label}</b><small>${sub}</small></a>`
     : `<div class="plan${best ? ' best' : ''}">${best ? '<span class="plan-tag">Best value · save 52%</span>' : ''}<b>${label}</b><small>${sub}</small></div>`;
+  const kicker = premiumState.trial ? `✨ ${plural(trialDaysLeft(), 'day')} of free Premium left`
+    : reason === 'trialEnded' ? '✨ Here\u2019s what you\u2019d keep' : '✨ Life Score Premium';
   modal.innerHTML = `<div class="modal-card pay-card" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <p class="pay-kicker">✨ Life Score Premium</p>
+    <p class="pay-kicker">${kicker}</p>
     <h2 id="payTitle">${headlines[reason] || headlines.default}</h2>
     <ul class="pay-list">
       <li><b>Your whole history</b> — every day, every month, not just the last ${FREE_HISTORY_DAYS}.</li>
@@ -1158,8 +1243,8 @@ async function openPaywall(reason) {
       ${planBtn('yearly', `${PREMIUM.priceYearly} / year`, `just ${PREMIUM.yearlyPerMonth} a month`, true)}
       ${planBtn('monthly', `${PREMIUM.priceMonthly} / month`, 'cancel anytime', false)}
     </div>
-    ${user ? (ready ? '' : '<p class="msg">Premium opens very soon.</p>') : `<a class="btn" href="history.html#join">Join free first — then start your trial</a>`}
-    <p class="pay-fine"><b>${PREMIUM.trialDays} days free.</b> You won't be charged if you cancel before your trial ends — we'll remind you before it does. After the trial, your plan renews automatically at the price shown until you cancel. Cancel anytime in My days → Manage subscription. <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>
+    ${user ? (ready ? '' : '<p class="msg">Premium opens very soon.</p>') : `<a class="btn" href="history.html#join">Join free — get ${FREE_TRIAL_DAYS} days of Premium, no card</a>`}
+    <p class="pay-fine">${user ? 'Your plan renews automatically at the price shown until you cancel. Cancel anytime in My days → Manage subscription.' : `New accounts get ${FREE_TRIAL_DAYS} days of Premium free. No card, no automatic charge — it simply switches back to the free plan.`} <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>
     <button class="link-btn pay-later" data-close>Not now</button>
   </div>`;
   modal.querySelectorAll('a.plan').forEach(a => a.addEventListener('click', () => {
@@ -1190,7 +1275,11 @@ function maybeOfferPremium(stats, today) {
 function renderPremiumCard(el, user) {
   if (!el) return;
   const row = premiumState.row;
-  if (premiumState.premium) {
+  if (premiumState.trial) {
+    el.innerHTML = `<p class="pay-kicker">✨ Free Premium week</p><h2>Premium is on</h2>
+      <p class="muted">Free until ${fmtDate(premiumState.trialEnd.toISOString())} — ${plural(trialDaysLeft(), 'day')} left. No card needed: after that you go back to the free plan unless you choose to keep Premium for ${PREMIUM.priceYearly}/year or ${PREMIUM.priceMonthly}/month.</p>
+      <button class="btn" onclick="openPaywall('trialEnding')">Keep Premium</button>`;
+  } else if (premiumState.premium) {
     let line;
     if (row.status === 'trialing' && row.trial_end) line = `Free trial — ends ${fmtDate(row.trial_end)}.`;
     else if (row.cancel_at_period_end) line = `Cancelled — Premium stays on until ${fmtDate(row.current_period_end)}.`;
@@ -1200,8 +1289,8 @@ function renderPremiumCard(el, user) {
       <a class="btn btn-ghost" href="${portalUrl(user)}" target="_blank" rel="noopener">Manage subscription</a>`;
   } else {
     el.innerHTML = `<p class="pay-kicker">✨ Life Score Premium</p><h2>See your whole journey</h2>
-      <p class="muted">Every day you've logged, your Sunday Reset, and your own habits. ${PREMIUM.trialDays} days free, then ${PREMIUM.priceYearly}/year or ${PREMIUM.priceMonthly}/month. Cancel anytime.</p>
-      <button class="btn" onclick="openPaywall('default')">Start ${PREMIUM.trialDays}-day free trial</button>`;
+      <p class="muted">Every day you've logged, your Sunday Reset, badges, streak protection and your own habits. ${PREMIUM.priceYearly}/year or ${PREMIUM.priceMonthly}/month. Cancel anytime.</p>
+      <button class="btn" onclick="openPaywall('default')">Get Premium</button>`;
   }
 }
 

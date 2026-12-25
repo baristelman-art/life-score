@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <title>Life Score — What we don't quit, we choose</title>
-<meta name="description" content="Mark what showed up in the last 24 hours, spin six neon reels, and see how free you were today — mind, money, body, time and social life.">
+<meta name="description" content="Check off the habits that got you in the last 24 hours, spin six reels, and see how free you were today — mind, money, body, time and social life.">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0E0B1A">
@@ -101,26 +101,26 @@ if (!window.__lsNoAds) {
     <div id="challengeSlot"></div>
     <p class="kicker">The freedom slot</p>
     <div id="teaserBank"></div>
-    <p class="teaser-caption">not your reels yet — spin your own below</p>
+    <p class="teaser-caption">just a preview — spin your own below</p>
     <h1>What we don't quit,<br>we choose.</h1>
-    <p class="hero-sub">Five freedoms — mind, money, body, time and social life. Mark what showed up in the last 24 hours, spin, and see how free you were today.</p>
-    <p class="rule">Fewer marks → better reels. All five Excellent = 🎰 JACKPOT</p>
+    <p class="hero-sub">Five freedoms: mind, money, body, time and social life. Check off the habits that got you in the last 24 hours, spin, and see how free you were today.</p>
+    <p class="rule">Fewer checks = better reels. All five Excellent = 🎰 Jackpot</p>
   </section>
 
   <!-- ===== Today's check-in ===== -->
   <section class="section" id="picker">
     <div class="card hidden" id="statsBox" style="margin-bottom:1.4rem;"></div>
     <div class="picker-head">
-      <h2>What showed up in the last 24 hours?</h2>
-      <p class="muted">Be honest — it's only for you.</p>
+      <h2>Which habits got you in the last 24 hours?</h2>
+      <p class="muted">Be honest. Only you can see this.</p>
       <button class="link-btn customize-link" onclick="openCustomizer()">✎ Customize my list</button>
     </div>
-    <div style="margin-top:1.3rem;"><button class="btn btn-gold btn-big" onclick="spinClean()">✨ Nothing today — spin</button></div>
-    <p class="or">or mark what showed up</p>
+    <div style="margin-top:1.3rem;"><button class="btn btn-gold btn-big" onclick="spinClean()">✨ None today — spin</button></div>
+    <p class="or">or check the ones that got you</p>
     <div id="habitList"></div>
     <p style="text-align:center;margin-top:.4rem;"><button class="link-btn customize-link" onclick="openCustomizer()">✎ Add or remove habits</button></p>
     <div class="spin-bar">
-      <p class="count"><b id="markCount">0</b> marked</p>
+      <p class="count"><b id="markCount">0</b> checked</p>
       <button class="btn btn-big" id="spinBtn" onclick="startSpin()">🎰 Spin my reels</button>
     </div>
   </section>
@@ -142,7 +142,7 @@ if (!window.__lsNoAds) {
       <!-- Logged in: saved + day-by-day -->
       <div class="card hidden" id="savedCard">
         <h2>Today is saved ✓</h2>
-        <p class="muted">Logged in as <b id="savedEmail"></b>. Come back tomorrow and spin again — here is your pattern so far.</p>
+        <p class="muted">Logged in as <b id="savedEmail"></b>. Come back tomorrow and spin again. Here's your pattern so far.</p>
         <div id="savedStats" class="hidden" style="margin:1rem 0 1.2rem;"></div>
         <div id="myDays"></div>
         <p style="margin-top:1.2rem;"><a class="btn btn-ghost" href="history.html">Open my days</a></p>
@@ -151,18 +151,19 @@ if (!window.__lsNoAds) {
       <!-- Guest: join -->
       <div class="card" id="joinCard">
         <h2>Here's how your days will look</h2>
-        <p class="muted">Today is kept <b>on this phone only</b>. Come back tomorrow and your streak, your days-free counters and your pattern keep growing — <b>but clear your browser or switch phones and it's all gone.</b></p>
+        <p class="muted">Today is saved <b>on this phone only</b>. Clear your browser or switch phones and it's gone. <b>Join free to keep your streak and progress.</b></p>
         <div id="guestStats" class="hidden" style="margin:1.1rem 0 .4rem;"></div>
         <div id="guestDays"></div>
         <p style="text-align:center;margin:.6rem 0 0;"><a class="link-btn" href="history.html">See how “My days” works →</a></p>
         <div class="join-push">
-          <p class="join-title">🔒 Join free to keep every day</p>
-          <p class="muted" style="font-size:.9rem;">Your streak, your counters and your list — saved to your account and on every device. Takes 10 seconds.</p>
+          <p class="join-title">🔒 Join free — never lose a day</p>
+          <p class="muted" style="font-size:.9rem;">Your streak, counters and list, saved on every device — <b>plus 7 days of Premium free</b>. No card needed. Takes 10 seconds.</p>
         </div>
 
         <div class="form" id="loginStep">
           <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email">
           <input type="password" id="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+          <input type="password" id="password2" placeholder="Confirm password (new accounts)" autocomplete="new-password">
           <div class="row">
             <button class="btn" id="joinBtn" onclick="joinOrLogin()">Join &amp; save today</button>
             <button class="btn btn-ghost" onclick="skipSave()">Not now</button>
@@ -171,9 +172,10 @@ if (!window.__lsNoAds) {
         </div>
 
         <div class="form hidden" id="resetStep">
-          <p class="hint muted">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute — check spam too.</p>
+          <p class="hint muted">We sent a 6-digit code to <b id="codeEmail"></b>. It can take a minute, so check your spam folder too.</p>
           <input type="text" id="code" class="code-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
           <input type="password" id="newPassword" placeholder="New password (6+ characters)" autocomplete="new-password">
+          <input type="password" id="newPassword2" placeholder="Confirm new password" autocomplete="new-password">
           <button class="btn" id="resetBtn" onclick="finishReset()">Save password &amp; continue</button>
           <div class="row" style="gap:1.2rem;">
             <button class="link-btn" onclick="startForgot(true)">Send a new code</button>
@@ -182,13 +184,13 @@ if (!window.__lsNoAds) {
         </div>
 
         <p class="msg" id="authMsg"></p>
-        <div class="note"><span>🔒</span><span>Your email is only used for your account and password resets — never shared or shown to anyone. By joining you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></div>
+        <div class="note"><span>🔒</span><span>We only use your email for your account and password resets. We never share it. By joining, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></div>
       </div>
 
       <!-- Guest who skipped -->
       <div class="card hidden" id="skippedCard">
         <h2>No problem</h2>
-        <p class="muted">Today stays on this phone for now. Spin again tomorrow — and join whenever you want to keep your days for good.</p>
+        <p class="muted">Today is saved on this phone for now. Spin again tomorrow, and join whenever you're ready to keep your days for good.</p>
         <p style="margin-top:.8rem;"><a class="btn btn-ghost" href="history.html">See my days</a></p>
       </div>
     </div>
@@ -198,9 +200,9 @@ if (!window.__lsNoAds) {
   <details class="how">
     <summary>How are the reels rated? ⓘ</summary>
     <div class="how-body">
-      <p>Each freedom is rated only on <b>today</b> — by how many of its habits stayed clean in the last 24 hours:</p>
-      <div class="scale"><span>All clean → Excellent</span><span>¾ clean → Good</span><span>½ clean → Fair</span><span>Some clean → Weak</span><span>None clean → Poor</span></div>
-      <p style="margin-top:0.8rem;">The <b>⭐ Total</b> reel combines all five. Keep all five Excellent and the machine pays out: <b>🎰 JACKPOT</b>. Tomorrow is always a new spin.</p>
+      <p>Each freedom is rated on <b>today only</b> — by how many of its habits you avoided in the last 24 hours:</p>
+      <div class="scale"><span>All avoided → Excellent</span><span>¾ avoided → Good</span><span>½ avoided → Fair</span><span>Some avoided → Weak</span><span>None avoided → Poor</span></div>
+      <p style="margin-top:0.8rem;">The <b>⭐ Total</b> reel combines all five. Get all five Excellent and you hit the <b>🎰 Jackpot</b>. Tomorrow is always a fresh spin.</p>
     </div>
   </details>
 
@@ -335,7 +337,7 @@ if (!window.__lsNoAds) {
     if (today.total.jackpot) {
       document.getElementById('resultBank').classList.add('jackpot');
       banner.className = 'result-banner jackpot';
-      banner.innerHTML = `<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A free day — all ${FREEDOMS.length} freedoms Excellent.</p>`;
+      banner.innerHTML = `<p class="rb-big">🎰 JACKPOT</p><p class="rb-small">A truly free day — all ${FREEDOMS.length} freedoms Excellent.</p>`;
       Sound.jackpot();
       return;
     }
@@ -384,8 +386,10 @@ if (!window.__lsNoAds) {
       renderStats(document.getElementById('savedStats'), stats);
       applyFreeBadges(list, stats);
       await loadPremium(user);
+      document.getElementById('savedStats').insertAdjacentHTML('afterbegin', trialNoticeHtml());
       renderHistoryTable(document.getElementById('myDays'), rows, restartDateOf(user));
       maybeOfferPremium(stats, today);
+      maybeShowTrialEnded(user);
     } catch (e) {
       document.getElementById('myDays').innerHTML = '<p class="table-empty">Your days could not be loaded right now.</p>';
     }
@@ -407,16 +411,17 @@ if (!window.__lsNoAds) {
     setAuthMsg('Saving...');
     try {
       await sbReady();
-      const { user, isNewAccount } = await signInOrSignUp(email, password);
+      const { user, isNewAccount } = await signInOrSignUp(email, password, document.getElementById('password2').value);
       try { await importGuestDays(user.id); } catch (e) { /* today is still saved below */ }
       if (await syncConfigWithUser(user) && !isNewAccount) { await saveToday(user.id, marked); location.href = 'history.html'; return; }
       if (isNewAccount) {
-        if (typeof fbq !== 'undefined') fbq('track', 'CompleteRegistration');
-        if (typeof ttq !== 'undefined') ttq.track('CompleteRegistration');
+        if (typeof fbq !== 'undefined') { fbq('track', 'CompleteRegistration'); fbq('track', 'StartTrial', { value: '0.00', currency: 'USD', predicted_ltv: '39.99' }); }
+        if (typeof ttq !== 'undefined') { ttq.track('CompleteRegistration'); ttq.track('StartTrial'); }
       }
       setAuthMsg('');
       await showSaved(user);
     } catch (err) {
+      if (err.code === 'NEED_CONFIRM') { const p2 = document.getElementById('password2'); p2.value = ''; p2.focus(); }
       setAuthMsg(err.message, 'error');
     } finally {
       btn.disabled = false;
@@ -445,6 +450,7 @@ if (!window.__lsNoAds) {
     document.getElementById('loginStep').classList.remove('hidden');
     document.getElementById('code').value = '';
     document.getElementById('newPassword').value = '';
+    document.getElementById('newPassword2').value = '';
     setAuthMsg('');
   }
 
@@ -454,7 +460,7 @@ if (!window.__lsNoAds) {
     setAuthMsg('Checking your code...');
     try {
       await sbReady();
-      const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value);
+      const user = await resetWithCode(pendingEmail, document.getElementById('code').value, document.getElementById('newPassword').value, document.getElementById('newPassword2').value);
       try { await importGuestDays(user.id); } catch (e) {}
       setAuthMsg('');
       await showSaved(user);
@@ -466,7 +472,9 @@ if (!window.__lsNoAds) {
   }
 
   document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') joinOrLogin(); });
+  document.getElementById('password2').addEventListener('keydown', e => { if (e.key === 'Enter') joinOrLogin(); });
   document.getElementById('newPassword').addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(); });
+  document.getElementById('newPassword2').addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(); });
 
   function skipSave() {
     document.getElementById('joinCard').classList.add('hidden');
@@ -505,6 +513,8 @@ if (!window.__lsNoAds) {
         renderStats(document.getElementById('statsBox'), stats);
         const pBox = document.getElementById('statsBox');
         pBox.insertAdjacentHTML('afterbegin', protectorHtml(stats, user));
+        pBox.insertAdjacentHTML('afterbegin', trialNoticeHtml());
+        maybeShowTrialEnded(user);
         pBox.onclick = async e => {
           const b = e.target.closest('[data-protect]');
           if (!b) return;
@@ -515,7 +525,7 @@ if (!window.__lsNoAds) {
       } else if (guestRows().length) {
         const stats = computeStats(guestRows(), null);
         renderStats(document.getElementById('statsBox'), stats);
-        document.getElementById('statsBox').insertAdjacentHTML('beforeend', '<p class="guest-note">📱 Saved on this phone only · <a href="history.html#join">Join free to keep it</a></p>');
+        document.getElementById('statsBox').insertAdjacentHTML('beforeend', '<p class="guest-note">📱 Saved on this phone only · <a href="history.html#join">Join free so you don\'t lose it</a></p>');
         applyFreeBadges(list, stats);
       }
     } catch (e) { /* stay on "Log in" */ }

@@ -1,6 +1,6 @@
 // Life Score service worker — network first, so new uploads show up right away.
 // The cache is only a fallback when the phone is offline.
-const CACHE = 'ls-v1';
+const CACHE = 'ls-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())

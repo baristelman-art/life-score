@@ -793,3 +793,23 @@ a.plan:hover { background: rgba(255,181,71,.16); }
 .badges-locked .link-btn { color: #FFB547 !important; text-decoration: underline; }
 .protector { margin: 0 0 1rem; padding: .9rem 1rem; border-radius: 16px; border: 1px solid rgba(255,181,71,.5); background: rgba(255,181,71,.10); text-align: center; }
 .protector p { margin: 0 0 .6rem; font-size: .92rem; line-height: 1.45; }
+
+/* Readable boxes + darker fields (Dec 2026) */
+.rule, .note { background: #1E1730 !important; border: 1px solid rgba(255,181,71,.28) !important; color: var(--ink) !important; }
+.note { border-radius: 14px; }
+.note-line { opacity: .85; }
+input[type=email], input[type=password], input[type=text] {
+  background: #120E1C !important; border: 1px solid rgba(255,181,71,.30) !important; color: #F6EFE6 !important;
+  -webkit-text-fill-color: #F6EFE6; caret-color: #FFB547; color-scheme: dark; }
+input[type=email]:focus, input[type=password]:focus, input[type=text]:focus { border-color: #FFB547 !important; outline: none; box-shadow: 0 0 0 3px rgba(255,181,71,.18) !important; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #120E1C inset !important; -webkit-text-fill-color: #F6EFE6 !important; caret-color: #FFB547; }
+.msg.error { color: #FF9A8B !important; } .msg.success { color: #FFD08A !important; }
+
+/* Free Premium week */
+.trial-chip { margin: 0 0 .9rem; padding: .55rem .85rem; border-radius: 999px; font-size: .84rem; text-align: center;
+  background: rgba(255,181,71,.10); border: 1px solid rgba(255,181,71,.4); }
+.trial-notice { margin: 0 0 1rem; padding: 1rem; border-radius: 16px; text-align: center;
+  background: linear-gradient(180deg, rgba(255,181,71,.16), rgba(255,122,69,.06)); border: 1px solid rgba(255,181,71,.6); }
+.trial-notice p { margin: 0 0 .7rem; line-height: 1.5; }
+#trialSlot:not(:empty) { margin-top: 1.2rem; }
