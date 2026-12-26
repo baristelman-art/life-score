@@ -813,3 +813,110 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
   background: linear-gradient(180deg, rgba(255,181,71,.16), rgba(255,122,69,.06)); border: 1px solid rgba(255,181,71,.6); }
 .trial-notice p { margin: 0 0 .7rem; line-height: 1.5; }
 #trialSlot:not(:empty) { margin-top: 1.2rem; }
+
+/* ===== iPhone-style layout (Dec 2026) — colors, reels and glow unchanged ===== */
+:root { --tabbar-h: calc(58px + env(safe-area-inset-bottom)); --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif; }
+body { font-family: var(--ios-font) !important; padding-bottom: var(--tabbar-h); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .page-title, .brand, .freedom-title, .rb-big, .pay-card h2, .clean-title, .option h3 { font-family: var(--ios-font) !important; letter-spacing: -0.02em; }
+h1, h2, .page-title, .rb-big { font-weight: 700 !important; }
+.btn, .habit-btn, input, .link-btn, .header-auth-btn { font-family: var(--ios-font) !important; }
+.btn { border-radius: 14px !important; font-weight: 600 !important; letter-spacing: -0.01em; }
+.card { border-radius: 18px !important; }
+.large-title { font-size: 2.1rem !important; line-height: 1.1; margin: 1.2rem 0 .35rem !important; text-align: left; }
+.page-title.large-title { margin-top: 1.4rem !important; }
+
+/* Today header */
+.ios-head { text-align: left !important; }
+.ios-head-row { display: flex; justify-content: space-between; align-items: center; }
+.ios-date { margin: 0; font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+.ios-edit { background: none; border: 0; padding: .3rem 0 .3rem .6rem; font: 600 1rem var(--ios-font); color: var(--amber) !important; cursor: pointer; }
+.ios-head .muted { font-size: .95rem; margin: 0; }
+
+/* Grouped lists (Settings-app style) */
+.freedom-group { margin-top: 1.4rem !important; }
+.freedom-title { font-size: .78rem !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .05em !important; opacity: .65; margin: 0 0 .45rem 1rem !important; display: flex; gap: .4rem; text-align: left !important; justify-content: flex-start !important; }
+.ios-list { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; }
+.ios-list .habit-btn {
+  width: 100%; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: transparent !important; padding: .85rem 1rem !important; min-height: 50px;
+  display: flex !important; align-items: center; justify-content: flex-start !important; gap: .85rem; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,.07) !important; transform: none !important;
+}
+.ios-list .habit-btn:last-child { border-bottom: 0 !important; }
+.ios-list .habit-btn .check { order: -1; width: 24px !important; height: 24px !important; min-width: 24px; flex: 0 0 24px; display: grid; place-items: center; font-size: .8rem; margin: 0 !important; }
+.ios-list .habit-btn .habit-name { flex: 1; font-size: 1rem; font-weight: 500; }
+.ios-list .habit-btn.active { background: rgba(255,181,71,.10) !important; box-shadow: none !important; }
+.ios-list .habit-btn:active { background: rgba(255,255,255,.06) !important; }
+
+/* Generic rows */
+.ios-group { margin-top: 1.4rem; }
+.ios-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: .9rem 1rem; min-height: 50px;
+  background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); font: 500 1rem var(--ios-font); color: var(--ink); text-decoration: none; text-align: left; cursor: pointer; }
+.ios-row:last-child { border-bottom: 0; }
+.ios-row:active { background: rgba(255,255,255,.06); }
+.ios-value { opacity: .6; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.ios-chev { opacity: .4; font-size: 1.4rem; line-height: 1; }
+.ios-danger, .ios-danger * { color: #FF8A80 !important; justify-content: center; }
+.ios-section { margin: 1.6rem 0 .45rem 1rem; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .65; }
+.ios-section + .card { margin-top: 0 !important; }
+#profileView .card, #daysView .card { margin-top: 1.2rem; }
+#profileView .ios-section + .card, #daysView .ios-section + .card { margin-top: 0; }
+
+/* Bottom tab bar */
+body > .tabbar, .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around;
+  height: var(--tabbar-h); padding: 6px 0 env(safe-area-inset-bottom); background: rgba(14,11,26,.86);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(255,255,255,.09); }
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; font: 500 .68rem var(--ios-font); color: rgba(246,239,230,.5) !important; }
+.tabbar a span { color: inherit !important; }
+.tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a.active { color: var(--amber) !important; }
+footer { padding-bottom: 1.5rem !important; }
+body > .modal-backdrop, .modal-backdrop { z-index: 60 !important; }
+
+/* ===== Buttons & text like the iOS sample (colors, glow and reels unchanged) ===== */
+body.app .site-header { display: none !important; }
+body.app main { padding-top: calc(env(safe-area-inset-top) + .6rem); }
+body.app .hero { padding-top: .6rem; }
+
+/* Buttons: flat, solid, iOS shape */
+.btn, a.btn, button.btn { background: var(--amber) !important; background-image: none !important; color: #1A0F14 !important;
+  border: 0 !important; box-shadow: none !important; text-shadow: none !important; border-radius: 14px !important;
+  font: 600 1.06rem/1.2 var(--ios-font) !important; letter-spacing: -0.01em; padding: .95rem 1.2rem !important; transform: none !important; }
+.btn *, a.btn * { color: #1A0F14 !important; }
+.btn:active { opacity: .82; }
+.btn-big { width: 100%; min-height: 56px; font-size: 1.12rem !important; }
+.btn-ghost, a.btn-ghost, button.btn-ghost { background: rgba(255,255,255,.08) !important; color: var(--amber) !important; }
+.btn-ghost * { color: var(--amber) !important; }
+.btn-danger, button.btn-danger { background: rgba(255,90,80,.14) !important; color: #FF8A80 !important; }
+.share-row .btn { width: 100%; min-width: 0 !important; }
+.link-btn { text-decoration: none !important; color: var(--amber) !important; font-weight: 500; }
+
+/* Today header */
+.ios-date { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; font-size: 1.05rem !important; opacity: .55; }
+.large-title { font-size: 2.55rem !important; letter-spacing: -0.03em !important; margin: .1rem 0 .3rem !important; }
+.ios-sub { margin: 0; font-size: 1.12rem; line-height: 1.35; opacity: .55; }
+
+/* Grouped rows */
+.freedom-title { font-size: .86rem !important; font-weight: 400 !important; letter-spacing: .02em !important; opacity: .55 !important; margin: 0 0 .5rem 1rem !important; }
+.ios-list { border-radius: 14px !important; }
+.ios-list .habit-btn { padding: 1rem 1.1rem !important; min-height: 58px; gap: 1rem !important; }
+.ios-list .habit-btn .habit-name { font-size: 1.1rem !important; font-weight: 400 !important; letter-spacing: -0.01em; line-height: 1.25; }
+.ios-list .habit-btn .check { width: 27px !important; height: 27px !important; min-width: 27px; flex-basis: 27px; border-width: 1.5px !important; font-size: .85rem !important; }
+.ios-list .habit-btn.active { background: transparent !important; }
+.ios-row { font-weight: 400 !important; font-size: 1.06rem !important; padding: 1rem 1.1rem !important; }
+.ios-section, .freedom-title { text-transform: uppercase; }
+
+/* Result: large iOS title instead of a banner */
+.result-banner, .result-banner.jackpot { background: none !important; border: 0 !important; box-shadow: none !important; text-align: left !important; padding: 1.2rem .2rem .4rem !important; }
+.rb-kicker { margin: 0; font-size: 1.05rem; opacity: .55; }
+.rb-big { font-size: 2.55rem !important; font-weight: 700 !important; letter-spacing: -0.03em; margin: 0 0 .4rem !important; line-height: 1.1; }
+.result-banner.jackpot .rb-big { color: var(--amber) !important; }
+.rb-small { font-size: 1.05rem !important; line-height: 1.45; opacity: .6; margin: 0 !important; }
+.insight-card { background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.09) !important; border-radius: 14px !important; box-shadow: none !important; text-align: left; }
+.result-actions { text-align: center; }
+
+/* Cards & stats a bit calmer */
+.card { box-shadow: none !important; }
+.stats-note, .lvl-chip { opacity: .7; }
+.freedom-title span, .freedom-title span:first-child { font-size: inherit !important; }
+.ic-why, .ic-try, .ic-tag, .insight-card * { font-family: var(--ios-font) !important; } .ic-why { font-size: 1.05rem !important; line-height: 1.45; }

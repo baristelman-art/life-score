@@ -71,7 +71,7 @@ if (!window.__lsNoAds) {
   .confirm-label b { color: var(--text); word-break: break-all; }
 </style>
 </head>
-<body>
+<body class="app">
 <div class="bg-texture" aria-hidden="true"></div>
 
 <header class="site-header">
@@ -117,25 +117,48 @@ if (!window.__lsNoAds) {
   <section id="daysView" class="hidden">
     <div class="card guest-banner hidden" id="guestBanner"></div>
     <div class="card welcome-banner hidden" id="welcomeBanner"></div>
-    <h1 class="page-title">My days</h1>
-    <p class="muted">Every check-in, day by day. 🟢 green = you avoided it · 🔴 red = it got you · empty = no check-in yet.</p>
+    <h1 class="page-title large-title">My days</h1>
+    <p class="muted">🟢 avoided · 🔴 got you · empty = no check-in yet</p>
 
     <div id="trialSlot"></div>
-    <div class="card" style="margin-top:1.4rem;" id="todayCard"></div>
+    <div class="card" style="margin-top:1.2rem;" id="todayCard"></div>
 
+    <p class="ios-section">Your streak</p>
     <div class="card">
-      <h2>Your freedom stats</h2>
       <div id="protectorSlot"></div>
       <div id="statsStrip"></div>
-      <div id="progress"></div>
-      <h3 class="clean-head">Days free, habit by habit</h3>
-      <div id="cleanList"></div>
     </div>
 
+    <p class="ios-section">Days free, habit by habit</p>
+    <div class="card"><div id="cleanList"></div></div>
+
+    <p class="ios-section">Your pattern</p>
     <div class="card">
-      <h2>Your pattern</h2>
-      <p class="muted" style="font-size:0.9rem;">Recent days, today and the next 20 days. Swipe sideways to see more.</p>
+      <p class="muted" style="font-size:0.85rem;margin-top:0;">Swipe sideways to see more days.</p>
       <div id="dayTable"></div>
+    </div>
+  </section>
+
+  <!-- ===== Profile ===== -->
+  <section id="profileView" class="hidden">
+    <a id="profile"></a>
+    <h1 class="page-title large-title">Profile</h1>
+
+    <div class="ios-list ios-group" style="margin-top:1.2rem;">
+      <div class="ios-row"><span>Account</span><span class="ios-value" id="profileEmail"></span></div>
+      <button class="ios-row" onclick="openCustomizer()"><span>Edit my habit list</span><span class="ios-chev">›</span></button>
+      <button class="ios-row" id="soundRow" onclick="Sound.toggle(); updateSoundRow()"><span>Sound</span><span class="ios-value" id="soundValue"></span></button>
+    </div>
+
+    <div class="card premium-card hidden" id="premiumCard"><a id="premium"></a></div>
+
+    <p class="ios-section">Level &amp; badges</p>
+    <div class="card"><div id="progress"></div></div>
+
+    <div class="card hidden" id="emailCard">
+      <a id="emails"></a>
+      <h2>Emails</h2>
+      <div id="emailSettings"></div>
     </div>
 
     <details class="card rules" id="rulesCard">
@@ -147,22 +170,20 @@ if (!window.__lsNoAds) {
         <p>The ⭐ Total reel combines them. Every freedom Excellent = <b>🎰 Jackpot</b>.</p>
         <p><b>3 · Keep your streak.</b> 🔥 Your streak counts the days you check in — <b>good days and bad days alike</b>. Being honest never breaks it. Skipping a day does.</p>
         <p><b>4 · Watch your days free grow.</b> Every habit has its own counter: days since it last got you. Check it and that counter starts over — your streak doesn't.</p>
-        <p><b>5 · Spot your pattern.</b> The table below shows every day: green where you stayed free, red where a habit got you, and the next 20 days still to fill in.</p>
-        <p><b>6 · Make it yours.</b> Add your own habits or freedoms, and remove what doesn't fit — <button class="link-btn" onclick="openCustomizer()">✎ Customize my list</button></p>
+        <p><b>5 · Spot your pattern.</b> My days shows every day: green where you stayed free, red where a habit got you, and the next 20 days still to fill in.</p>
+        <p><b>6 · Make it yours.</b> Add your own habits or freedoms, and remove what doesn't fit — <button class="link-btn" onclick="openCustomizer()">✎ Edit my list</button></p>
       </div>
     </details>
 
-    <div class="card premium-card hidden" id="premiumCard"><a id="premium"></a></div>
-
-    <div class="card hidden" id="emailCard">
-      <a id="emails"></a>
-      <h2>Emails</h2>
-      <div id="emailSettings"></div>
+    <div class="ios-list ios-group">
+      <a class="ios-row" href="privacy.html"><span>Privacy</span><span class="ios-chev">›</span></a>
+      <a class="ios-row" href="terms.html"><span>Terms</span><span class="ios-chev">›</span></a>
+      <a class="ios-row" href="mailto:support@checkhabits.com"><span>Contact support</span><span class="ios-chev">›</span></a>
     </div>
 
-    <div class="reset-zone" id="resetZone">
-      <p>Want a fresh start?</p>
-      <button class="btn btn-ghost" onclick="openResetModal()">Reset…</button>
+    <div class="ios-list ios-group" id="resetZone">
+      <button class="ios-row" onclick="openResetModal()"><span>Reset or delete my data</span><span class="ios-chev">›</span></button>
+      <button class="ios-row ios-danger" onclick="headerAuthAction()"><span>Log out</span></button>
     </div>
   </section>
 
@@ -201,12 +222,30 @@ if (!window.__lsNoAds) {
   <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html#choices">Do Not Sell or Share My Personal Information</a></p>
   <p class="fine">© 2026 American Spirit Co Brands LLC · <a href="mailto:support@checkhabits.com">support@checkhabits.com</a></p>
 </footer>
+<nav class="tabbar" aria-label="Main">
+  <a href="index.html#picker" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.7"/></svg><span>Today</span></a>
+  <a href="history.html" data-tab="days"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>My days</span></a>
+  <a href="history.html#profile" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>Profile</span></a>
+</nav>
+<script>
+(function () {
+  function mark() {
+    var p = location.pathname, h = location.hash, tab = '';
+    if (/history\.html$/.test(p)) tab = (h === '#profile' || h === '#premium' || h === '#emails') ? 'profile' : 'days';
+    else if (/(index\.html)?$/.test(p) && !/\.html$/.test(p.replace(/index\.html$/, ''))) tab = 'today';
+    document.querySelectorAll('.tabbar a').forEach(function (a) { a.classList.toggle('active', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
+  mark(); window.addEventListener('hashchange', mark);
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="lifescore.js"></script>
 <script>
   Sound.setMuted(Sound.muted);
+  function updateSoundRow() { const v = document.getElementById('soundValue'); if (v) v.textContent = Sound.muted ? 'Off' : 'On'; }
+  updateSoundRow();
   let currentUser = null;
   let pendingEmail = '';
 
@@ -327,11 +366,25 @@ if (!window.__lsNoAds) {
   }
 
   // mode: 'user' (logged in) · 'guest' (days on this phone) · 'demo' (example week)
+  let lastRender = null;
+  function currentView() { return ['#profile', '#premium', '#emails'].includes(location.hash) ? 'profile' : 'days'; }
+  window.addEventListener('hashchange', () => {
+    if (!lastRender) return;
+    render(lastRender[0], lastRender[1]);
+    const target = location.hash && document.querySelector(location.hash);
+    if (location.hash === '#premium' || location.hash === '#emails' || location.hash === '#join') { if (target) target.scrollIntoView(); }
+    else window.scrollTo(0, 0);
+  });
+
   function render(rows, mode) {
     mode = mode || 'user';
+    lastRender = [rows, mode];
     const loggedIn = mode === 'user';
+    const view = currentView();
     document.getElementById('loginView').classList.toggle('hidden', loggedIn);
-    document.getElementById('daysView').classList.remove('hidden');
+    document.getElementById('daysView').classList.toggle('hidden', view !== 'days');
+    document.getElementById('profileView').classList.toggle('hidden', view !== 'profile' || !loggedIn);
+    if (loggedIn) document.getElementById('profileEmail').textContent = currentUser.email || '';
     document.getElementById('resetZone').classList.toggle('hidden', !loggedIn);
     document.getElementById('emailCard').classList.toggle('hidden', !loggedIn);
     if (loggedIn) renderEmailSettings(document.getElementById('emailSettings'), currentUser);
@@ -354,6 +407,7 @@ if (!window.__lsNoAds) {
       document.getElementById('loginTitle').textContent = mode === 'guest' ? 'Keep your days' : 'Join free or log in';
       document.getElementById('loginSub').textContent = 'Same form to join or log in. New accounts get 7 days of Premium free — no card. Your days on this phone move into your account.';
       document.querySelector('main').appendChild(document.getElementById('loginView'));
+      if (view === 'profile') document.getElementById('loginTitle').textContent = 'Join free or log in';
       document.getElementById('loginBtn').textContent = mode === 'guest' ? 'Keep my days' : 'Join / Log in';
     }
 

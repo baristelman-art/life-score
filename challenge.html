@@ -142,6 +142,22 @@ if (!window.__lsNoAds) {
   <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html#choices">Do Not Sell or Share My Personal Information</a></p>
   <p class="fine">© 2026 American Spirit Co Brands LLC · <a href="mailto:support@checkhabits.com">support@checkhabits.com</a></p>
 </footer>
+<nav class="tabbar" aria-label="Main">
+  <a href="index.html#picker" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.7"/></svg><span>Today</span></a>
+  <a href="history.html" data-tab="days"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>My days</span></a>
+  <a href="history.html#profile" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>Profile</span></a>
+</nav>
+<script>
+(function () {
+  function mark() {
+    var p = location.pathname, h = location.hash, tab = '';
+    if (/history\.html$/.test(p)) tab = (h === '#profile' || h === '#premium' || h === '#emails') ? 'profile' : 'days';
+    else if (/(index\.html)?$/.test(p) && !/\.html$/.test(p.replace(/index\.html$/, ''))) tab = 'today';
+    document.querySelectorAll('.tabbar a').forEach(function (a) { a.classList.toggle('active', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
+  mark(); window.addEventListener('hashchange', mark);
+})();
+</script>
 
 <script>
   (function () {
