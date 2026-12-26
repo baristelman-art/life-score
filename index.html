@@ -99,13 +99,9 @@ if (!window.__lsNoAds) {
 
   <!-- ===== Hero: always-spinning teaser reels ===== -->
   <section class="hero" id="hero">
-    <div id="challengeSlot"></div>
     <p class="kicker">The freedom slot</p>
     <div id="teaserBank"></div>
-    <p class="teaser-caption">just a preview — spin your own below</p>
     <h1>What we don't quit,<br>we choose.</h1>
-    <p class="hero-sub">Check off what got you today. Spin. See how free you were.</p>
-    <p class="rule">Fewer checks = better reels. All five Excellent = 🎰 Jackpot</p>
   </section>
 
   <!-- ===== Today's check-in ===== -->
@@ -253,7 +249,7 @@ if (!window.__lsNoAds) {
   else window.addEventListener('load', () => setTimeout(sbReady, 0));
 
   Sound.setMuted(Sound.muted);
-  document.getElementById('challengeSlot').innerHTML = challengeBannerHtml();
+  // (New Year Challenge banner removed from the home page)
 
   // ---------- Teaser reels: spin forever, gently ----------
   const teaser = createReelBank(document.getElementById('teaserBank'), { quiet: true });
@@ -344,7 +340,7 @@ if (!window.__lsNoAds) {
     await resultBank.spinAll(results, texts);
     spinning = false;
     showBanner();
-    document.getElementById('insightSlot').innerHTML = insightHtml(marked);
+    // (daily insight card removed)
     showInstallHint();
     document.getElementById('afterSpin').classList.remove('hidden');
     afterSpin();
